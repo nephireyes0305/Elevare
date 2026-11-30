@@ -19,3 +19,6 @@ body[data-page=admin] .learner-page-title p{color:#d8e0ed}
 .admin-range{justify-content:flex-start;align-items:end;margin:1rem 0}
 #referral-list{margin-top:1.4rem}
 #report-output h3{margin-top:1rem}
+
+#learner-account-window fieldset{border:1px solid var(--line);border-radius:6px;padding:.65rem;grid-column:1/-1}
+#learner-account-window label{margin-bottom:.25rem}

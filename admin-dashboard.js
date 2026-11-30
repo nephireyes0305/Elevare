@@ -69,8 +69,8 @@
       if (sort === "oldest") return (a.submittedAt ?? Infinity) - (b.submittedAt ?? Infinity);
       return recent(a,b);
     });
-    table(get("learner-list"),["Learner","ID","Enrollment date","Application","Training status","Completed"],rows.map(r =>
-      [r.name,r.id,formatDate(r.submittedAt),r.status,r.trainingStatus,r.completedTrainings + " of 2"]
+    table(get("learner-list"),["Learner","ID","Enrollment date","Application","Training status","Completed","Action"],rows.map(r =>
+      [r.name,r.id,formatDate(r.submittedAt),r.status,r.trainingStatus,r.completedTrainings + " of 2",button("Manage",() => window.openElevareLearnerAccount(r.id,ambassadors,refresh))]
     ),"No learners found.");
   }
 

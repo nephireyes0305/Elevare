@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js" defer></script><script src="admin-accounts.js" defer></script></head>
 <body data-page="admin"><header class="learner-brandbar"><div class="learner-brandbar-inner"><a class="learner-logo" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services" width="1536" height="1024"></a></div></header>
 <main class="learner-shell learner-page"><header class="learner-page-title"><h1>Admin Portal</h1><p>Review learner registration and payment.</p></header>
 <form id="sign-in" class="learner-card"><div class="learner-grid">
@@ -23,6 +23,12 @@
 <label>From<input name="start" type="datetime-local" required></label><label>Through<input name="end" type="datetime-local" required></label><button class="button" type="submit">Generate report</button><button type="button" id="export-report" disabled>Download CSV</button></form><p id="report-status" role="status"></p><div id="report-output"></div></section>
 </section>
 <dialog id="ambassador-dialog"><h2>Ambassador registration</h2><p>Under review. Proposed requirements are an existing learner account and a ₱1,200 ambassador fee.</p><form method="dialog"><button class="button">Close</button></form></dialog>
+<dialog id="learner-account-window">
+<form method="dialog"><button>Close</button></form>
+<h2>Manage Learner</h2><p id="account-status" role="status"></p>
+<form id="learner-profile" hidden><div id="account-fields" class="learner-grid"></div>
+<div class="admin-range"><button class="button" type="submit">Save changes</button><button type="button" id="send-password-reset">Send password reset link</button></div></form>
+</dialog>
 <dialog id="review-window"><form method="dialog"><button>Close</button></form>
 <h2>Verify Registration</h2>
 <form id="lookup" class="learner-card"><label>Learner ID<input name="learnerId" required maxlength="60"></label><button class="button">Find application</button></form>
