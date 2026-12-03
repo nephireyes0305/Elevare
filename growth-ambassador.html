@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Ambassador Application | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="growth-application.js" defer></script></head>
+<body><main class="learner-shell">
+<header class="learner-banner"><h1>Growth Ambassador application</h1><p>Sign in with your verified Elevare learner account to respond to your invitation.</p></header>
+<form id="growth-login" class="learner-card" method="post" hidden>
+<label>Username<input name="username" autocomplete="username" required></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<button class="button">Sign in</button>
+</form>
+<p id="application-status" role="status">Loading application…</p>
+<form id="growth-application" class="learner-card" method="post" hidden>
+<label>Your BPI savings account number<input name="bank" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></label>
+<section id="growth-ambassador-bpi" aria-labelledby="growth-ambassador-bpi-title">
+  <h2 id="growth-ambassador-bpi-title">BPI savings account requirement</h2>
+  <p>Have your own BPI savings account number ready before you apply to become a Growth Ambassador. If you already have a BPI savings account, you can use it.</p>
+
+  <details>
+    <summary>How to open a BPI MySaveUp account in GCash</summary>
+    <ol>
+      <li>Open the official GCash app and sign in to your fully verified account.</li>
+      <li>Tap <strong>GSave</strong>, then select <strong>#MySaveUp by BPI</strong>.</li>
+      <li>Tap <strong>Open Savings Account</strong> and select <strong>Proceed using GCash Profile</strong>.</li>
+      <li>Review the terms and tap <strong>Confirm</strong>. Complete the required details and tap <strong>Submit</strong>.</li>
+      <li>Wait for the account opening confirmation. Have your BPI savings account number ready for the Growth Ambassador application.</li>
+    </ol>
+    <p><a href="https://help.gcash.com/hc/en-us/articles/30335443503385-Can-I-open-a-MySaveUp-by-BPI-account">GCash requirements and account-opening instructions</a></p>
+  </details>
+
+  <p>Enter your own BPI savings account number. Elevare’s payment QR is for sending money to Elevare. Keep your banking password, MPIN, and OTP private.</p>
+</section>
+
+<label>Payment option<select name="mode"><option value="Separate">Separate ₱1,200 ambassador payment</option><option value="Combined">Original ₱3,200 registration payment</option></select></label>
+<label>Payment reference number<input name="reference" maxlength="80" required></label>
+<label id="growth-receipt-label">Proof of ₱1,200 payment<input type="file" name="receipt" accept="image/jpeg,image/png,application/pdf" required></label>
+<p id="combined-note" hidden>Enter your original registration reference. Elevare will review the existing receipt for the exact ₱3,200 amount.</p>
+<fieldset><legend>Training certificate 1</legend><label>Elevare training title<input name="course1" maxlength="150" required></label>
+<label>Certificate<input type="file" name="certificate1" accept="image/jpeg,image/png,application/pdf" required></label></fieldset>
+<fieldset><legend>Training certificate 2</legend><label>Different Elevare training title<input name="course2" maxlength="150" required></label>
+<label>Certificate<input type="file" name="certificate2" accept="image/jpeg,image/png,application/pdf" required></label></fieldset>
+<p>Attach JPG, PNG, or PDF files up to 2 MB each.</p>
+<button class="button">Submit for review</button>
+</form>
+<p><a href="index.html">Return to Elevare</a></p>
+</main></body></html>

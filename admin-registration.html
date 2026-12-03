@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js" defer></script><script src="admin-accounts.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js" defer></script><script src="admin-accounts.js" defer></script><script src="growth-admin.js" defer></script></head>
 <body data-page="admin"><header class="learner-brandbar"><div class="learner-brandbar-inner"><a class="learner-logo" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services" width="1536" height="1024"></a></div></header>
 <main class="learner-shell learner-page"><header class="learner-page-title"><h1>Admin Portal</h1><p>Review learner registration and payment.</p></header>
 <form id="sign-in" class="learner-card"><div class="learner-grid">
@@ -22,7 +22,24 @@
 <form id="report-range" class="admin-range">
 <label>From<input name="start" type="datetime-local" required></label><label>Through<input name="end" type="datetime-local" required></label><button class="button" type="submit">Generate report</button><button type="button" id="export-report" disabled>Download CSV</button></form><p id="report-status" role="status"></p><div id="report-output"></div></section>
 </section>
-<dialog id="ambassador-dialog"><h2>Ambassador registration</h2><p>Under review. Proposed requirements are an existing learner account and a ₱1,200 ambassador fee.</p><form method="dialog"><button class="button">Close</button></form></dialog>
+<dialog id="ambassador-dialog">
+<form method="dialog"><button>Close</button></form>
+<h2>Register Growth Ambassador</h2>
+<label>Verified learner <select id="growth-learner"></select></label>
+<p id="growth-status" role="status"></p>
+<section id="growth-details" hidden>
+<p id="growth-summary"></p>
+<div id="growth-documents" class="admin-range"></div>
+<label>Amount shown on receipt (₱)<input id="growth-amount" type="number" min="0" step="0.01"></label>
+<label><span><input type="checkbox" id="growth-certs-checked" style="width:auto"> I verified two distinct Elevare training certificates.</span></label>
+<label>Review comment<textarea id="growth-comment" maxlength="1000"></textarea></label>
+</section>
+<div class="admin-range">
+<button type="button" id="growth-invite" class="button" hidden>Send Registration Invitation</button>
+<button type="button" data-growth-decision="Approved" class="button" hidden>Register</button>
+<button type="button" data-growth-decision="Declined" hidden>Decline</button>
+<button type="button" data-growth-decision="Correction Requested" hidden>Request Corrections</button>
+</div></dialog>
 <dialog id="learner-account-window">
 <form method="dialog"><button>Close</button></form>
 <h2>Manage Learner</h2><p id="account-status" role="status"></p>
