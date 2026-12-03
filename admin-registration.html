@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js" defer></script><script src="admin-accounts.js" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><script src="learner-services.js" defer></script></head>
-<body data-page="admin"><header class="learner-brandbar"><div class="learner-brandbar-inner"><a class="learner-logo" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services" width="1536" height="1024"></a></div></header>
+<body data-page="admin" class="elevare-admin-page"><header class="learner-brandbar"><div class="learner-brandbar-inner"><a class="learner-logo" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services" width="1536" height="1024"></a></div></header>
 <main class="learner-shell learner-page"><header class="learner-page-title"><h1>Admin Portal</h1><p>Review learner registration and payment.</p></header>
 <form id="sign-in" class="learner-card"><div class="learner-grid">
 <label>Username<input name="username" required autocomplete="username"></label>
@@ -12,6 +12,7 @@
 <button type="button" data-view="learners" aria-pressed="false">Learners</button>
 <button type="button" data-view="ambassadors" aria-pressed="false">Ambassadors</button>
 <button type="button" data-view="services" aria-pressed="false">Learner Services</button>
+<button type="button" data-view="assistance" aria-pressed="false">Assistance Requests</button>
 <button type="button" data-view="reports" aria-pressed="false">Reports</button>
 </nav><button type="button" id="sign-out">Sign out</button></div>
 <div id="dashboard-status" role="status"></div>
@@ -24,7 +25,9 @@
 <p id="services-status" role="status"></p><button type="button" id="refresh-services">Refresh services</button>
 <section class="learner-card"><h3>Training schedules</h3><div id="schedule-list"></div></section>
 <section class="learner-card"><h3>Training progress</h3><div id="training-admin-list"></div></section>
-<section class="learner-card"><h3>Assistance requests</h3><div id="assistance-admin-list"></div></section>
+<section class="learner-card"><h3>Training interest and paid reservations</h3><div id="training-interest-list"></div></section>
+<section class="learner-card"><h3>Post news or updates</h3><form id="news-form" method="post"><label>Title<input name="title" maxlength="120" required></label><label>Update<textarea name="summary" maxlength="2000" required></textarea></label><button class="button">Publish update</button></form></section>
+<section class="learner-card"><h3>Record a fund deduction</h3><form id="fund-form" method="post"><label>Amount (₱)<input name="amount" type="number" min="0.01" max="99999999.99" step="0.01" required></label><label>Reason<input name="description" maxlength="200" required></label><button class="button">Record deduction</button></form></section>
 <section class="learner-card"><h3>Donation submissions</h3><div id="donation-admin-list"></div>
 <form id="donation-report" class="admin-range">
 <label>From (Philippine time)<input type="datetime-local" name="start" required></label>
@@ -33,6 +36,7 @@
 </form></section>
 <section class="learner-card"><h3>Email change requests</h3><p>Confirm ownership of the new email, then use Learners → Manage to update it before accepting the request.</p><div id="email-admin-list"></div></section>
 </section>
+<section class="admin-panel" id="view-assistance" hidden><h2>Assistance Requests</h2><p id="assistance-admin-status" role="status"></p><button type="button" id="refresh-assistance">Refresh requests</button><div id="assistance-admin-list"></div></section>
 <section class="admin-panel" id="view-reports" hidden><h2>Ambassador referral report</h2><p>Counts all applications submitted in the selected period. Times are Philippine time (UTC+8).</p>
 <form id="report-range" class="admin-range">
 <label>From<input name="start" type="datetime-local" required></label><label>Through<input name="end" type="datetime-local" required></label><button class="button" type="submit">Generate report</button><button type="button" id="export-report" disabled>Download CSV</button></form><p id="report-status" role="status"></p><div id="report-output"></div></section>

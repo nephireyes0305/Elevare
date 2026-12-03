@@ -113,3 +113,28 @@
 #dashboard-progress { width: 100%; accent-color: #23568a; }
 #learner-dashboard .dashboard-summary h3 { margin-top: 0; }
 #contribution-balance { font-weight: 700; font-size: 1.25rem; }
+
+:is(.learner-portal-page,.elevare-admin-page) .learner-brandbar-inner { justify-content:center; display:flex; }
+:is(.learner-portal-page,.elevare-admin-page) .learner-brandbar .learner-logo img { width:clamp(160px,24vw,250px); height:auto; max-height:110px; object-fit:contain; }
+:is(.learner-portal-page,.elevare-admin-page) .learner-page-title { background:linear-gradient(115deg,#203b47,#192943); color:#fff; }
+:is(.learner-portal-page,.elevare-admin-page) .learner-shell .learner-page-title :is(h1,p) { color:#fff; }
+.learner-portal-page .learner-page-title { border-radius:.7rem; }
+.learner-portal-page dialog { width:min(590px,94vw); max-height:90vh; overflow:auto; padding:clamp(1rem,4vw,2rem); border:1px solid #dce2ec; border-radius:.9rem; }
+.learner-portal-page dialog::backdrop { background:rgb(15 26 42 / 65%); }
+.learner-portal-page dialog form { display:grid; gap:.75rem; }
+.learner-portal-page .portal-secondary { background:white!important; color:#192943!important; border:1px solid #abb8ca; border-radius:.5rem; padding:.65rem .85rem; min-height:44px; }
+.portal-courses { display:grid; gap:1rem; }
+.portal-course { display:grid; grid-template-columns:minmax(130px, 32%) 1fr; gap:1rem; padding:1rem; border:1px solid #dce2ec; border-radius:.8rem; background:#f8fafc; }
+.portal-course img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:.55rem; }
+.portal-course h3 { margin-top:0!important; }
+.portal-course button { margin:.35rem .35rem 0 0; }
+.portal-donation-summary { display:grid; gap:.3rem; background:#203b47; color:#fff; padding:1.15rem; border-radius:.75rem; margin-bottom:1rem; }
+.portal-donation-summary strong { font-size:2rem; }
+.request-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-block:1rem; }
+.request-grid button,.profile-nav button { background:#f8fafc; color:#192943; border:1px solid #dce2ec; border-radius:.7rem; padding:1rem; text-align:left; font-weight:700; cursor:pointer; }
+.request-grid button:hover,.profile-nav button:hover { background:#edf2f8; }
+.request-grid span { display:block; color:#72501c; font-size:1.6rem; margin-bottom:.35rem; }
+.profile-nav { display:flex; gap:.5rem; margin-bottom:1rem; }
+.profile-nav button[aria-selected=true] { background:#192943; color:white; }
+#learner-dashboard #my-profile [role=tabpanel] { border:0; box-shadow:none; padding:0; }
+@media(max-width:560px) { .portal-course,.request-grid { grid-template-columns:1fr; } }

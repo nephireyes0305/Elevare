@@ -43,6 +43,7 @@ function tile(target,title,description) {
 function action(target,label,handler) {
   const button = node("button",label);
   button.type = "button";
+  button.className = "button";
   button.onclick = ()=>handler(button);
   target.append(button);
 }
@@ -54,6 +55,17 @@ function showHistory(id,items,description) {
   for (const item of items) {
     const card = tile(target,item.status+" · "+date.format(item.date),description(item));
     if (item.note) card.append(node("p",item.note));
+    if (id==="assistance-history" && item.status==="Documents Requested") {
+      const file = makeInput("file","");
+      file.accept = "image/jpeg,image/png,application/pdf";
+      addControl(card,"Supporting document",file);
+      action(card,"Submit document",button=>run(button,learnerMessage,async()=>{
+        const receipt = await readReceipt(file.files[0]);
+        await service("portalAttachAssistanceDocument",{token:learnerToken,id:item.id,receipt});
+        await loadLearner();
+        learnerMessage.textContent = "Document submitted for review.";
+      }));
+    }
   }
 }
 
@@ -75,11 +87,11 @@ function scheduleText(training) {
 let ledger = [];
 
 async function loadLearner() {
-  const {profile,progress,catalog,eligibility,donations,assistance,emailChanges,balance,contributions=[],fund,news=[]} =
+  const {profile,progress,catalog,eligibility,donations,assistance,emailChanges,balance,contributions=[],fund,news=[],interests=[]} =
     await service("learnerPortal",{token:learnerToken});
 
-  const finished = progress.filter(item=>item.status==="Completed").length;
-  const started = progress.filter(item=>item.status==="On Going").length;
+  const finished = progress.filter(item=>!item.paid && item.status==="Completed").length;
+  const started = progress.filter(item=>!item.paid && item.status==="On Going").length;
   const percentage = finished*50+started*25;
   get("training-progress").value = percentage;
   get("progress-label").textContent = percentage+"% · "+finished+" of 2 trainings completed";
@@ -104,28 +116,9 @@ async function loadLearner() {
   ledger = [...contributions,...donations.map(row=>({date:new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Manila"}).format(row.date),
     type:"Donation",reference:row.reference,amount:row.amount,deduction:0,net:row.status==="Accepted" ? row.amount : "",
     status:row.status}))];
-  const selection = get("training-selection"), options = get("training-options"), current = get("training-current");
-  selection.hidden = progress.length>0;
-  options.replaceChildren();
-  current.replaceChildren();
-  if (!progress.length) for (const course of catalog) {
-    const item = tile(options,course.title,scheduleText(course));
-    if (!course.available) { item.append(node("p","Registration not open")); continue; }
-    const label = node("label","Select "+course.title);
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox"; checkbox.name = "trainingIds"; checkbox.value = course.id;
-    label.prepend(checkbox);
-    item.append(label);
-  }
-  for (const entry of progress) {
-    const course = catalog.find(item=>item.id===entry.id);
-    if (!course) continue;
-    const item = tile(current,course.title,entry.status+" · "+scheduleText(course));
-    if (entry.status==="Not Started") action(item,"Start training",button=>run(button,learnerMessage,async()=>{
-      await service("portalStartTraining",{token:learnerToken,trainingId:entry.id});
-      await loadLearner(); learnerMessage.textContent = "Training marked On Going.";
-    }));
-  }
+  get("donation-total").textContent = money(contributions.reduce((sum,row)=>sum+row.amount,0)+
+    donations.filter(row=>row.status==="Accepted").reduce((sum,row)=>sum+row.amount,0));
+  renderTrainingCards(catalog,progress,interests,finished);
   const countdowns = get("benefit-countdowns");
   countdowns.replaceChildren();
   for (const benefit of eligibility) tile(countdowns,benefit.type,benefit.date===null ? "Starts after two completed trainings" :
@@ -134,6 +127,7 @@ async function loadLearner() {
   const available = eligibility.filter(item=>item.eligible);
   request.hidden = !available.length;
   get("assistance-unavailable").hidden = available.length > 0;
+  get("assistance-open").disabled = !available.length;
   request.elements.type.replaceChildren(...available.map(item=>new Option(item.type,item.type)));
   request.elements.subjectId.replaceChildren(...[{id:profile.id,name:profile.name},...profile.coLearners]
     .map(person=>new Option(person.name,person.id)));
@@ -147,7 +141,7 @@ async function loadLearner() {
   }
   const coLearners = get("co-learner-list");
   coLearners.replaceChildren();
-  for (const person of profile.coLearners) tile(coLearners,person.name,person.id);
+  for (const person of profile.coLearners) renderCoLearner(coLearners,person);
   if (!profile.coLearners.length) coLearners.append(node("p","No Co-Learners on record."));
   showHistory("assistance-history",assistance,item=>item.type+" · "+item.subject.name+" · "+item.id);
   showHistory("donation-history",donations,item=>money(item.amount)+" · "+item.method+" · "+item.reference);
@@ -157,6 +151,16 @@ async function loadLearner() {
 }
 
 function setupLearner() {
+  setupPortalDialogs();
+  get("forgot-form").onsubmit = event=>{
+    event.preventDefault();
+    const status = event.target.querySelector(".dialog-status");
+    run(event.submitter,status,async()=>{
+      await service("portalForgotPassword",Object.fromEntries(new FormData(event.target)));
+      status.textContent = "If your eligible account matches, an admin will review your reset request.";
+      event.target.reset();
+    });
+  };
   const retry = get("retry-dashboard");
   async function openDashboard() {
     retry.hidden = true;
@@ -193,10 +197,11 @@ function setupLearner() {
   get("contact-admin").onsubmit = event=>{
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.target));
-    run(event.submitter,learnerMessage,async()=>{
+    run(event.submitter,event.target.querySelector(".dialog-status"),async()=>{
       values.receipt = values.receipt.size ? await readReceipt(values.receipt) : null;
       await contact(values);
       event.target.reset();
+      event.target.closest("dialog").close();
     });
   };
   get("portal-login").onsubmit = event=>{
@@ -220,26 +225,19 @@ function setupLearner() {
   const hideMissing = ()=>{qr.hidden = true;};
   qr.addEventListener("error",hideMissing);
   if (qr.complete && !qr.naturalWidth) hideMissing();
-  get("training-selection").onsubmit = event=>{
-    event.preventDefault();
-    const trainingIds = new FormData(event.target).getAll("trainingIds");
-    if (trainingIds.length!==2) { learnerMessage.textContent = "Select exactly two trainings."; return; }
-    run(event.submitter,learnerMessage,async()=>{
-      await service("portalChooseTrainings",{token:learnerToken,trainingIds});
-      await loadLearner(); learnerMessage.textContent = "Registration saved.";
-    });
-  };
   for (const [id,type] of [["donation-request","portalSubmitDonation"],["assistance-request","portalSubmitAssistance"],
     ["email-request","portalSubmitEmailChange"]]) {
     let requestId = crypto.randomUUID();
     get(id).onsubmit = event=>{
       event.preventDefault();
       const values = Object.fromEntries(new FormData(event.target));
-      run(event.submitter,learnerMessage,async()=>{
-        if (values.receipt) values.receipt = await readReceipt(values.receipt);
+      const status = event.target.querySelector(".dialog-status");
+      run(event.submitter,status,async()=>{
+        if (values.receipt) values.receipt = values.receipt.size ? await readReceipt(values.receipt) : null;
         const result = await service(type,{...values,token:learnerToken,requestId});
         requestId = crypto.randomUUID();
         event.target.reset();
+        event.target.closest("dialog").close();
         await loadLearner();
         learnerMessage.textContent = "Submitted for review. Reference "+result.id+
           (result.emailSent===false ? " · The confirmation email could not be sent." : "");
@@ -277,16 +275,19 @@ function renderRequests(targetId, records, kind, describe) {
       download(new Blob([bytes],{type:file.type}),item.id+"."+extension);
       reportMessage.textContent = "Supporting file downloaded.";
     }));
-    if (item.status!=="Pending Review") continue;
-    const label = node("label","Review note (required for rejection)");
+    if (item.status!=="Pending Review" && !(kind==="assistance" && item.status==="Documents Requested")) continue;
+    const label = node("label","Review note (required for rejection or document requests)");
     const input = document.createElement("textarea");
     input.maxLength = 1000;
     label.append(input); card.append(label);
-    for (const [caption,decision] of [["Accept","Accepted"],["Reject","Rejected"]]) {
-      action(card,caption,button=>run(button,reportMessage,async()=>{
+    const decisions = [[kind==="assistance" ? "Approve" : "Accept","Accepted"],["Reject","Rejected"]];
+    if (kind==="assistance" && item.status!=="Documents Requested") decisions.push(["Request supporting documents","Documents Requested"]);
+    const message = kind==="assistance" ? get("assistance-admin-status") : reportMessage;
+    for (const [caption,decision] of decisions) {
+      action(card,caption,button=>run(button,message,async()=>{
         const result = await adminService("adminPortalDecision",{kind,id:item.id,decision,note:input.value.trim()});
         await loadAdmin();
-        reportMessage.textContent = result.emailSent===false ? "Decision saved. The email could not be sent." : "Decision saved.";
+        message.textContent = result.emailSent===false ? "Decision saved. The email could not be sent." : "Decision saved.";
       }));
     }
   }
@@ -295,7 +296,7 @@ function renderRequests(targetId, records, kind, describe) {
 let donationRows = [];
 
 async function loadAdmin() {
-  const {catalog,profiles,progress,donations,assistance,emailChanges} = await adminService("adminLearnerServices");
+  const {catalog,profiles,progress,donations,assistance,emailChanges,interests=[]} = await adminService("adminLearnerServices");
   donationRows = donations;
   const schedules = get("schedule-list"), trainingList = get("training-admin-list");
   schedules.replaceChildren(); trainingList.replaceChildren();
@@ -305,10 +306,39 @@ async function loadAdmin() {
     const input = document.createElement("input");
     input.type = "datetime-local"; input.value = course.schedule;
     label.append(input); card.append(label);
-    action(card,"Save schedule",button=>run(button,reportMessage,async()=>{
-      await adminService("adminPortalSchedule",{trainingId:course.id,schedule:input.value});
+    const description = document.createElement("textarea");
+    description.value = course.description;
+    description.maxLength = 1500;
+    addControl(card,"Description",description);
+    const price = makeInput("number",course.price ?? "");
+    price.min = "0.01"; price.step = "0.01";
+    addControl(card,"Additional enrollment price (₱)",price);
+    const availability = makeInput("checkbox","");
+    availability.checked = course.available;
+    addControl(card,"Registration open",availability);
+    action(card,"Save training",button=>run(button,reportMessage,async()=>{
+      await adminService("adminPortalSchedule",{trainingId:course.id,schedule:input.value,
+        description:description.value,price:price.value,available:availability.checked});
       await loadAdmin();
-      reportMessage.textContent = "Schedule saved.";
+      reportMessage.textContent = "Training updated.";
+    }));
+    if (course.available) action(card,"Notify waiting learners",button=>run(button,reportMessage,async()=>{
+      const result = await adminService("portalNotifyTraining",{trainingId:course.id});
+      reportMessage.textContent = result.count+" learner(s) notified.";
+    }));
+  }
+  const requests = get("training-interest-list");
+  requests.replaceChildren();
+  if (!interests.length) requests.append(node("p","No training requests."));
+  for (const item of interests) {
+    const course = catalog.find(entry=>entry.id===item.id);
+    const person = profiles.find(entry=>entry.id===item.learnerId);
+    const card = tile(requests,(person?.name || item.learnerId)+" · "+(course?.title || item.id),item.status);
+    if (item.status==="Payment pending") action(card,"Confirm verified payment and enroll",button=>run(button,reportMessage,async()=>{
+      if (!confirm("Confirm that you verified payment for this enrollment.")) { reportMessage.textContent = ""; return; }
+      await adminService("adminPortalTrainingAction",{mode:"confirm",learnerId:item.learnerId,trainingId:item.id});
+      await loadAdmin();
+      reportMessage.textContent = "Enrollment confirmed.";
     }));
   }
   if (!progress.length) trainingList.append(node("p","No training registrations yet."));
@@ -342,6 +372,26 @@ function setupAdmin() {
     await loadAdmin();
     reportMessage.textContent = "";
   });
+  const refreshAssistance = button=>run(button,get("assistance-admin-status"),async()=>{
+    await loadAdmin();
+    get("assistance-admin-status").textContent = "";
+  });
+  get("refresh-assistance").onclick = event=>refreshAssistance(event.currentTarget);
+  document.querySelector('[data-view="assistance"]').addEventListener("click",()=>refreshAssistance(null));
+  for (const [id,operation] of [
+    ["news-form",values=>adminService("portalPublishNews",values)],
+    ["fund-form",values=>adminService("portalRecordFundDeduction",values)]
+  ]) {
+    get(id).onsubmit = event=>{
+      event.preventDefault();
+      if (id==="fund-form" && !confirm("Record this fund deduction?")) return;
+      run(event.submitter,reportMessage,async()=>{
+        await operation(Object.fromEntries(new FormData(event.target)));
+        event.target.reset();
+        reportMessage.textContent = id==="fund-form" ? "Fund deduction recorded." : "Update published.";
+      });
+    };
+  }
   get("refresh-services").onclick = event=>refresh(event.currentTarget);
   document.querySelector('[data-view="services"]').addEventListener("click",()=>refresh(null));
   get("donation-report").onsubmit = event=>{
@@ -360,6 +410,125 @@ function setupAdmin() {
       reportMessage.textContent = matching.length+" submission(s) exported. Accepted total "+money(verified)+".";
     });
   };
+}
+
+const trainingMedia = {
+  preparedness:["preparedness.jpg","Build a household emergency plan and prepare for typhoons, floods, earthquakes and fires."],
+  finance:["finance.webp","Build a practical budget, set savings goals and manage debt."],
+  gardening:["gardening.webp","Learn to grow food and make the most of small spaces."],
+  hydroponics:["hydroponics.jpg","Explore soilless growing and the basics of biofloc aquaculture."],
+  "virtual-assistant":["virtual-assistant.webp","Practice the tools and skills used in remote administrative support."]
+};
+
+function renderTrainingCards(catalog,progress,interests,finished) {
+  const target = get("training-options");
+  target.replaceChildren();
+  const freeSlots = progress.filter(item=>!item.paid).length;
+  for (const course of catalog) {
+    const media = trainingMedia[course.id];
+    const row = document.createElement("article");
+    row.className = "portal-course";
+    if (media) {
+      const img = document.createElement("img");
+      img.src = "assets/"+media[0];
+      img.alt = "";
+      img.loading = "lazy";
+      row.append(img);
+    }
+    const body = document.createElement("div");
+    body.append(node("h3",course.title),node("p",course.description || media?.[1] || ""),node("p",scheduleText(course)));
+    const enrollment = progress.find(item=>item.id===course.id);
+    const interest = interests.find(item=>item.id===course.id);
+    const act = (label,mode)=>action(body,label,button=>run(button,learnerMessage,async()=>{
+      await service("portalTrainingAction",{token:learnerToken,trainingId:course.id,mode});
+      await loadLearner();
+      learnerMessage.textContent = mode==="register" ? "Training registered." : mode==="reserve" ? "Reservation recorded. Contact Admin to arrange payment." : "Notification request saved.";
+    }));
+    if (enrollment) {
+      body.append(node("p",enrollment.status));
+      if (enrollment.status==="Not Started") action(body,"Start training",button=>run(button,learnerMessage,async()=>{
+        await service("portalStartTraining",{token:learnerToken,trainingId:course.id});
+        await loadLearner();
+        learnerMessage.textContent = "Training started.";
+      }));
+    } else if (interest?.status==="Payment pending") body.append(node("p","Reserved · Payment verification pending"));
+    else if (!course.available) {
+      body.append(node("p",interest?.status==="Notify when open" ? "You’re on the notification list." : "Registration closed"));
+      if (interest?.status!=="Notify when open") act("Notify me when available","notify");
+    } else if (freeSlots<2) act("Register · Included","register");
+    else if (finished<2) body.append(node("p","Additional registration opens after two completed trainings."));
+    else if (course.price) {
+      body.append(node("p",money(course.price)));
+      act("Reserve my slot","reserve");
+    } else body.append(node("p","Price to be announced"));
+    row.append(body);
+    target.append(row);
+  }
+}
+
+function makeInput(type,value) {
+  const input = document.createElement("input");
+  input.type = type; input.value = value;
+  return input;
+}
+function addControl(target,text,control) {
+  const label = node("label",text);
+  label.append(control); target.append(label);
+}
+function renderCoLearner(target,person) {
+  const card = tile(target,person.name,person.id);
+  if (person.age!==undefined) {
+    card.append(node("p","Age when provided: "+person.age+" · "+person.gender),node("p",person.contact));
+    return;
+  }
+  const form = document.createElement("form");
+  form.method = "post";
+  const age = makeInput("number",""), contact = makeInput("tel","");
+  age.name = "age"; age.min = "0"; age.max = "125"; age.required = true;
+  contact.name = "contact"; contact.maxLength = 24; contact.required = true;
+  const gender = document.createElement("select");
+  gender.name = "gender"; gender.required = true;
+  gender.append(new Option("Select gender",""),...["Female","Male","Other","Prefer not to say"].map(value=>new Option(value,value)));
+  addControl(form,"Age",age); addControl(form,"Gender",gender); addControl(form,"Contact number",contact);
+  const button = node("button","Save Co-Learner details");
+  button.className = "button";
+  form.append(button);
+  form.onsubmit = event=>{
+    event.preventDefault();
+    run(button,learnerMessage,async()=>{
+      await service("portalSaveCoLearner",{...Object.fromEntries(new FormData(form)),id:person.id,token:learnerToken});
+      await loadLearner();
+      learnerMessage.textContent = "Co-Learner details saved.";
+    });
+  };
+  card.append(form);
+}
+
+function setupPortalDialogs() {
+  for (const button of document.querySelectorAll("[data-dialog]")) button.onclick = ()=>{
+    const dialog = get(button.dataset.dialog);
+    const status = dialog.querySelector(".dialog-status");
+    if (status) status.textContent = "";
+    dialog.showModal();
+  };
+  for (const button of document.querySelectorAll("[data-close]")) button.onclick = ()=>button.closest("dialog").close();
+  const tabs = [...document.querySelectorAll(".profile-nav [role=tab]")];
+  for (const tab of tabs) {
+    const activate = active=>{
+      for (const item of tabs) {
+        item.setAttribute("aria-selected",String(item===active));
+        item.tabIndex = item===active ? 0 : -1;
+        get(item.getAttribute("aria-controls")).hidden = item!==active;
+      }
+    };
+    tab.onclick = ()=>activate(tab);
+    tab.onkeydown = event=>{
+      if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key==="Home" ? tabs[0] : event.key==="End" ? tabs[1] : tabs.find(item=>item!==tab);
+      activate(next); next.focus();
+    };
+  }
 }
 
 if (get("portal-login")) setupLearner();

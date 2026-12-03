@@ -1,6 +1,6 @@
 "use strict";
 
-const learnerTabs = [...document.querySelectorAll("#learner-dashboard [role=tab]")];
+const learnerTabs = [...document.querySelectorAll(".portal-nav [role=tab]")];
 
 function activateLearnerTab(active) {
   for (const tab of learnerTabs) {
@@ -34,7 +34,7 @@ for (const [index, tab] of learnerTabs.entries()) {
 
 const learnerTabLayout = matchMedia("(min-width: 761px)");
 function setLearnerTabOrientation() {
-  document.querySelector("#learner-dashboard [role=tablist]").setAttribute(
+  document.querySelector(".portal-nav[role=tablist]").setAttribute(
     "aria-orientation", learnerTabLayout.matches ? "vertical" : "horizontal"
   );
 }
