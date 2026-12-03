@@ -99,6 +99,22 @@ function renderDonationBalance(contributionBalance,donations) {
   get("donation-breakdown").textContent = breakdown;
 }
 
+function renderLearnerHeader(profile) {
+  const name = profile.name.trim() || "Learner";
+  const parts = name.split(/\s+/);
+  const initials = (parts[0][0]+(parts.length>1 ? parts[parts.length-1][0] : "")).toUpperCase();
+  get("portal-initials").textContent = initials;
+  get("portal-account-name").textContent = name;
+  get("portal-account-status").textContent = profile.status || "Verified learner";
+  get("portal-learner-id").textContent = profile.id;
+  const greeting = node("span",name);
+  get("portal-title").replaceChildren(document.createTextNode("Hello, "),greeting,document.createTextNode("."));
+  get("portal-intro").textContent = "View your training progress, donations, and benefits.";
+  get("portal-account").hidden = false;
+  get("portal-learner-card").hidden = false;
+  document.body.classList.add("portal-signed-in");
+}
+
 async function loadLearner() {
   const {profile,progress,catalog,eligibility,donations,assistance,emailChanges,balance,contributions=[],fund,news=[],interests=[]} =
     await service("learnerPortal",{token:learnerToken});
@@ -110,7 +126,7 @@ async function loadLearner() {
   get("progress-label").textContent = percentage+"% · "+finished+" of 2 trainings completed";
   get("dashboard-progress").value = percentage;
   get("dashboard-progress-label").textContent = get("progress-label").textContent;
-  get("welcome-learner").textContent = "Welcome, "+profile.name;
+
   renderDonationBalance(balance,donations);
   const transparency = get("fund-overview");
   transparency.replaceChildren();
@@ -157,6 +173,7 @@ async function loadLearner() {
   showHistory("assistance-history",assistance,item=>item.type+" · "+item.subject.name+" · "+item.id);
   showHistory("donation-history",donations,item=>money(item.amount)+" · "+item.method+" · "+item.reference);
   showHistory("email-history",emailChanges,item=>item.email);
+  renderLearnerHeader(profile);
   get("portal-login").hidden = true;
   get("learner-dashboard").hidden = false;
 }

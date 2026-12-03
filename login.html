@@ -1,9 +1,32 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Learner Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><link rel="stylesheet" href="learner-portal.css"><script src="learner-services.js" defer></script><script src="learner-tabs.js" defer></script></head>
-<body class="learner-portal-page"><header class="learner-brandbar"><div class="learner-brandbar-inner"><a class="learner-logo" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services" width="1536" height="1024"></a></div></header>
-<main class="learner-shell learner-page">
-<header class="learner-page-title"><h1>Learner Portal</h1></header>
+<body class="learner-portal-page">
+<header class="learner-brandbar">
+  <div class="portal-container portal-topbar">
+    <a class="portal-brand" href="index.html">
+      <img src="assets/brand.jpg" alt="" width="102" height="62">
+      <span><strong>Elevare</strong><small>Learner Portal</small></span>
+    </a>
+    <div class="portal-account" id="portal-account" hidden>
+      <span id="portal-initials" class="portal-avatar" aria-hidden="true"></span>
+      <span><strong id="portal-account-name"></strong><small id="portal-account-status"></small></span>
+    </div>
+  </div>
+</header>
+<section class="portal-hero" aria-labelledby="portal-title">
+  <div class="portal-container portal-hero-inner">
+    <div>
+      <h1 id="portal-title">Learner Portal</h1>
+      <p id="portal-intro">Sign in to access your Elevare account.</p>
+    </div>
+    <div id="portal-learner-card" class="portal-id-card" hidden>
+      <span>Learner ID</span>
+      <strong id="portal-learner-id"></strong>
+    </div>
+  </div>
+</section>
+<main class="learner-shell learner-page portal-main">
 <p id="learner-status" role="status"></p><button id="retry-dashboard" type="button" class="button" hidden>Retry dashboard</button>
 <form id="portal-login" class="learner-card" method="post">
 <label>Username<input name="username" required autocomplete="username"></label>
@@ -27,7 +50,7 @@
 </div>
 <div class="portal-content">
 <section id="my-dashboard" class="learner-card" role="tabpanel" aria-labelledby="tab-dashboard" tabindex="0">
-<h2 id="welcome-learner">Dashboard</h2>
+<h2>Dashboard</h2>
 <div class="learner-grid dashboard-summary">
 <article class="portal-tile"><h3>Training progress</h3><p id="dashboard-progress-label"></p><progress id="dashboard-progress" max="100" value="0" aria-label="Training progress"></progress></article>
 <article class="portal-tile"><h3>Donation balance</h3><p id="contribution-balance"></p><small id="dashboard-donation-breakdown"></small></article>
