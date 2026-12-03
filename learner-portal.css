@@ -10,3 +10,106 @@
 .portal-payment img{max-width:200px;height:auto}
 #learner-status:not(:empty){padding:.55rem .75rem;background:var(--cream);border-left:3px solid var(--orange,#efb947)}
 #profile-fields dt{font-weight:bold}
+
+.learner-portal-page {
+  background: #f3f5f9;
+  color: #18233a;
+}
+.learner-portal-page .learner-shell { width: min(1200px, 94%); max-width: none; }
+.learner-portal-page .learner-page-title {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  background: #15223a;
+  border-bottom: 4px solid #eea35c;
+}
+.learner-portal-page h1 { font-size: clamp(1.8rem, 4vw, 3rem); }
+.learner-portal-page #portal-login { max-width: 490px; margin: 1.5rem auto; }
+.learner-portal-page #portal-login label { margin-bottom: .85rem; }
+#learner-dashboard:not([hidden]) {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin-block: 1.25rem;
+}
+#learner-dashboard .portal-sidebar {
+  background: #fff;
+  border: 1px solid #dce2ec;
+  border-radius: .85rem;
+  padding: .65rem;
+}
+#learner-dashboard .portal-nav { display: grid; gap: .35rem; margin: 0; }
+#learner-dashboard .portal-nav button,
+#portal-sign-out {
+  width: 100%;
+  margin: 0;
+  border-radius: .5rem;
+  min-height: 44px;
+  text-align: left;
+  font: inherit;
+  font-weight: 650;
+  padding: .6rem .75rem;
+  background: #fff;
+  color: #283953;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+#learner-dashboard .portal-nav button:hover,
+#portal-sign-out:hover { background: #edf1f7; }
+#learner-dashboard .portal-nav button[aria-selected="true"] {
+  background: #192943;
+  color: #fff;
+  box-shadow: inset 3px 0 #eea35c;
+}
+#learner-dashboard button:focus-visible,
+#learner-dashboard [role=tabpanel]:focus-visible {
+  outline: 3px solid #2865a8;
+  outline-offset: 2px;
+}
+#portal-sign-out { margin-top: .5rem; border-color: #dce2ec; }
+#learner-dashboard [role=tabpanel] {
+  margin: 0;
+  padding: clamp(1.15rem, 3vw, 2rem);
+  box-shadow: 0 8px 22px rgb(21 34 58 / 6%);
+  border: 1px solid #dce2ec;
+}
+#learner-dashboard [hidden] { display: none; }
+#learner-dashboard [role=tabpanel] h2 { margin: 0 0 .6rem; color: #15223a; }
+#learner-dashboard .portal-tile { background: #f8f9fc; border-color: #dce2ec; }
+#learner-dashboard form { max-width: 42rem; }
+#learner-dashboard form .button { justify-self: start; }
+#learner-dashboard #training-selection { max-width: none; }
+#training-progress { accent-color: #23568a; }
+#profile-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0 1rem;
+}
+#profile-fields :is(dt, dd) {
+  margin: 0;
+  padding: .55rem 0;
+  border-bottom: 1px solid #dce2ec;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  #learner-dashboard:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  #learner-dashboard .portal-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
+  #learner-dashboard .portal-nav button { width: auto; flex: 1 0 auto; white-space: nowrap; }
+  #portal-sign-out { width: auto; }
+}
+
+#learner-dashboard .button, #portal-login .button, #retry-dashboard {
+  background: #192943;
+  color: #fff;
+  border: 1px solid #192943;
+  border-radius: .5rem;
+  min-height: 44px;
+  padding: .65rem 1rem;
+}
+#learner-dashboard .button:hover, #portal-login .button:hover, #retry-dashboard:hover {
+  background: #2b4264;
+}
+#learner-dashboard .button:disabled, #portal-login .button:disabled { opacity: .65; }
+#retry-dashboard[hidden] { display: none; }
+#dashboard-progress { width: 100%; accent-color: #23568a; }
+#learner-dashboard .dashboard-summary h3 { margin-top: 0; }
+#contribution-balance { font-weight: 700; font-size: 1.25rem; }

@@ -72,16 +72,38 @@ function scheduleText(training) {
     "No upcoming training schedule";
 }
 
+let ledger = [];
+
 async function loadLearner() {
-  const {profile,progress,catalog,eligibility,donations,assistance,emailChanges} =
+  const {profile,progress,catalog,eligibility,donations,assistance,emailChanges,balance,contributions=[],fund,news=[]} =
     await service("learnerPortal",{token:learnerToken});
-  get("portal-login").hidden = true;
-  get("learner-dashboard").hidden = false;
+
   const finished = progress.filter(item=>item.status==="Completed").length;
   const started = progress.filter(item=>item.status==="On Going").length;
   const percentage = finished*50+started*25;
   get("training-progress").value = percentage;
   get("progress-label").textContent = percentage+"% · "+finished+" of 2 trainings completed";
+  get("dashboard-progress").value = percentage;
+  get("dashboard-progress-label").textContent = get("progress-label").textContent;
+  get("welcome-learner").textContent = "Welcome, "+profile.name;
+  get("contribution-balance").textContent = balance == null ? "No recorded balance" : money(balance);
+  const transparency = get("fund-overview");
+  transparency.replaceChildren();
+  if (fund) {
+    tile(transparency,"Recorded funds in",money(fund.in));
+    tile(transparency,"Recorded funds out",money(fund.out));
+  } else transparency.append(node("p","No posted fund transactions."));
+  const updates = get("carelink-news");
+  updates.replaceChildren();
+  for (const update of news) tile(updates,update.title,update.summary);
+  if (!news.length) updates.append(node("p","No published updates."));
+  const history = get("contribution-history");
+  history.replaceChildren();
+  for (const row of contributions) tile(history,row.type+" · "+money(row.net),[row.date,row.reference,row.status].filter(Boolean).join(" · "));
+  if (!contributions.length) history.append(node("p","No contributions recorded."));
+  ledger = [...contributions,...donations.map(row=>({date:new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Manila"}).format(row.date),
+    type:"Donation",reference:row.reference,amount:row.amount,deduction:0,net:row.status==="Accepted" ? row.amount : "",
+    status:row.status}))];
   const selection = get("training-selection"), options = get("training-options"), current = get("training-current");
   selection.hidden = progress.length>0;
   options.replaceChildren();
@@ -111,6 +133,7 @@ async function loadLearner() {
   const request = get("assistance-request");
   const available = eligibility.filter(item=>item.eligible);
   request.hidden = !available.length;
+  get("assistance-unavailable").hidden = available.length > 0;
   request.elements.type.replaceChildren(...available.map(item=>new Option(item.type,item.type)));
   request.elements.subjectId.replaceChildren(...[{id:profile.id,name:profile.name},...profile.coLearners]
     .map(person=>new Option(person.name,person.id)));
@@ -119,16 +142,63 @@ async function loadLearner() {
   for (const [label,value] of [["Learner ID",profile.id],["Name",profile.name],["Username",profile.username],
     ["Email",profile.email],["Phone",profile.phone],["Additional phone",profile.additionalPhone],
     ["Birthdate",profile.birthdate],["Gender",profile.gender],["Marital status",profile.maritalStatus],
-    ["Address",profile.address],["Account status",profile.status],
-    ...profile.coLearners.map(person=>["Co-Learner",person.name+" · "+person.id])]) {
+    ["Address",profile.address],["Account status",profile.status]]) {
     fields.append(node("dt",label),node("dd",value || "—"));
   }
+  const coLearners = get("co-learner-list");
+  coLearners.replaceChildren();
+  for (const person of profile.coLearners) tile(coLearners,person.name,person.id);
+  if (!profile.coLearners.length) coLearners.append(node("p","No Co-Learners on record."));
   showHistory("assistance-history",assistance,item=>item.type+" · "+item.subject.name+" · "+item.id);
   showHistory("donation-history",donations,item=>money(item.amount)+" · "+item.method+" · "+item.reference);
   showHistory("email-history",emailChanges,item=>item.email);
+  get("portal-login").hidden = true;
+  get("learner-dashboard").hidden = false;
 }
 
 function setupLearner() {
+  const retry = get("retry-dashboard");
+  async function openDashboard() {
+    retry.hidden = true;
+    learnerMessage.textContent = "Loading your dashboard…";
+    try {
+      await loadLearner();
+      learnerMessage.textContent = "";
+    } catch (error) {
+      learnerMessage.textContent = "Dashboard could not load. "+error.message;
+      retry.hidden = false;
+    }
+  }
+  retry.onclick = ()=>run(retry,learnerMessage,openDashboard);
+  get("statement-form").onsubmit = event=>{
+    event.preventDefault();
+    const {from,through} = Object.fromEntries(new FormData(event.target));
+    if (through<from) { learnerMessage.textContent = "The through date must be on or after the from date."; return; }
+    const rows = ledger.filter(row=>row.date && row.date>=from && row.date<=through)
+      .sort((a,b)=>b.date.localeCompare(a.date));
+    if (!rows.length) { learnerMessage.textContent = "No transactions in this date range."; return; }
+    const fields = [["Date","Type","Reference","Gross (PHP)","Deduction (PHP)","Net (PHP)","Status"],
+      ...rows.map(row=>[row.date,row.type,row.reference,row.amount,row.deduction,row.net,row.status])];
+    download(new Blob(["\uFEFF"+fields.map(row=>row.map(csvField).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),
+      "elevare-statement-"+from+"-to-"+through+".csv");
+    learnerMessage.textContent = "Statement downloaded.";
+  };
+  async function contact(values) {
+    await service("portalContactAdmin",{...values,token:learnerToken});
+    learnerMessage.textContent = "Your request was sent to the admin.";
+  }
+  for (const [id,kind] of [["request-growth","growth"],["request-password","password"]]) {
+    get(id).onclick = event=>run(event.currentTarget,learnerMessage,()=>contact({kind}));
+  }
+  get("contact-admin").onsubmit = event=>{
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.target));
+    run(event.submitter,learnerMessage,async()=>{
+      values.receipt = values.receipt.size ? await readReceipt(values.receipt) : null;
+      await contact(values);
+      event.target.reset();
+    });
+  };
   get("portal-login").onsubmit = event=>{
     event.preventDefault();
     run(event.submitter,learnerMessage,async()=>{
@@ -136,11 +206,11 @@ function setupLearner() {
       learnerToken = result.token;
       sessionStorage.setItem("elevare-learner-session",learnerToken);
       event.target.reset();
-      await loadLearner(); learnerMessage.textContent = "";
+      await openDashboard();
     });
   };
   if (learnerToken) run(null,learnerMessage,async()=>{
-    await loadLearner(); learnerMessage.textContent = "";
+    await openDashboard();
   });
   get("portal-sign-out").onclick = async()=>{
     try { await service("logoutElevareMember",{token:learnerToken}); }
