@@ -37,18 +37,16 @@ function registration() {
   const form = el("application");
   for (const button of form.querySelectorAll("[data-password]")) {
     const field = el(button.dataset.password);
-    const label = button.getAttribute("aria-label").slice("Show ".length);
+    const label = button.textContent.slice("Show ".length);
     const hide = () => {
       field.type = "password";
-      button.setAttribute("aria-label", "Show " + label);
-      button.title = "Show " + label;
+      button.textContent = "Show " + label;
       button.setAttribute("aria-pressed","false");
     };
     button.addEventListener("click", () => {
       if (field.type === "text") return hide();
       field.type = "text";
-      button.setAttribute("aria-label", "Hide " + label);
-      button.title = "Hide " + label;
+      button.textContent = "Hide " + label;
       button.setAttribute("aria-pressed","true");
     });
     form.addEventListener("reset",hide);
@@ -84,10 +82,13 @@ function registration() {
     }
     const fields = Object.fromEntries(data);
     delete fields.confirmPassword;
-    const names = ["firstName","middleName","lastName","suffix"];
-    for (const key of names) fields[key] = data.get(key);
-    fields.coLearners = [1,2,3].map((number) =>
-      Object.fromEntries(names.map(key => [key,data.getAll(key)[number]])));
+    for (const key of ["firstName","middleName","lastName","suffix"]) fields[key] = data.get(key);
+    for (const key of ["coAge","coGender","coContact"]) delete fields[key];
+    fields.coLearners = [...form.querySelectorAll("[data-co-learner]")].map(group=>{
+      const value = key=>group.querySelector('[name="'+key+'"]').value;
+      return {firstName:value("firstName"),middleName:value("middleName"),lastName:value("lastName"),
+        suffix:value("suffix"),age:value("coAge"),gender:value("coGender"),contact:value("coContact")};
+    });
     busy(submit,status,async () => {
       fields.receipt = await readReceipt(data.get("receipt"));
       const result = await api("submitLearnerApplication",{...fields,requestId});

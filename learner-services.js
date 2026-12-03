@@ -507,31 +507,10 @@ function addControl(target,text,control) {
 }
 function renderCoLearner(target,person) {
   const card = tile(target,person.name,person.id);
-  if (person.age!==undefined) {
-    card.append(node("p","Age when provided: "+person.age+" · "+person.gender),node("p",person.contact));
-    return;
-  }
-  const form = document.createElement("form");
-  form.method = "post";
-  const age = makeInput("number",""), contact = makeInput("tel","");
-  age.name = "age"; age.min = "0"; age.max = "125"; age.required = true;
-  contact.name = "contact"; contact.maxLength = 24; contact.required = true;
-  const gender = document.createElement("select");
-  gender.name = "gender"; gender.required = true;
-  gender.append(new Option("Select gender",""),...["Female","Male","Other","Prefer not to say"].map(value=>new Option(value,value)));
-  addControl(form,"Age",age); addControl(form,"Gender",gender); addControl(form,"Contact number",contact);
-  const button = node("button","Save Co-Learner details");
-  button.className = "button";
-  form.append(button);
-  form.onsubmit = event=>{
-    event.preventDefault();
-    run(button,learnerMessage,async()=>{
-      await service("portalSaveCoLearner",{...Object.fromEntries(new FormData(form)),id:person.id,token:learnerToken});
-      await loadLearner();
-      learnerMessage.textContent = "Co-Learner details saved.";
-    });
-  };
-  card.append(form);
+  const age = person.age === "" || person.age == null ? "Not recorded" : person.age;
+  card.append(node("p","Age when provided: "+age),
+    node("p","Gender: "+(person.gender || "Not recorded")),
+    node("p","Contact number: "+(person.contact || "Not recorded")));
 }
 
 function setupPortalDialogs() {

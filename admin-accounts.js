@@ -8,6 +8,8 @@
   const reset = document.getElementById("send-password-reset");
   const token = () => sessionStorage.getItem("elevare-review-session");
   const nameFields = [["firstName","First name"],["middleName","Middle name"],["lastName","Last name"],["suffix","Suffix"]];
+  const coFields = [...nameFields,["age","Age"],["gender","Gender"],["contact","Contact number"]];
+  const genderOptions = [{id:"",name:"Select gender"},...["Female","Male","Other","Prefer not to say"].map(name=>({id:name,name}))];
   const personalFields = [["birthdate","Birthdate"],["gender","Gender"],["maritalStatus","Marital status"],
     ["phone","Mobile number"],["phone2","Additional number"],["address","Address"]];
   let current;
@@ -22,8 +24,18 @@
     else {
       input.maxLength = 250;
       if (key === "email") input.type = "email";
+      if (/^\d+\.age$/.test(key)) {
+        input.type = "number";
+        input.min = 0;
+        input.max = 125;
+        input.step = 1;
+      }
+      if (/^\d+\.contact$/.test(key)) {
+        input.type = "tel";
+        input.maxLength = 24;
+      }
     }
-    input.value = value || "";
+    input.value = value ?? "";
     input.required = ["username","email","firstName","lastName","name"].includes(key.split(".").at(-1));
     wrapper.append(input);
     parent.append(wrapper);
@@ -47,7 +59,7 @@
         const legend = document.createElement("legend");
         legend.textContent = "Co-Learner " + (i+1) + " · " + person.id;
         group.append(legend);
-        for (const [key,label] of nameFields) field(group,i+"."+key,label,person[key]);
+        for (const [key,label] of coFields) field(group,i+"."+key,label,person[key],key==="gender" ? genderOptions : undefined);
         target.append(group);
       });
     }
@@ -75,7 +87,7 @@
     const values = new FormData(form);
     const profile = Object.fromEntries([...values].filter(([key]) => !/^\d+\./.test(key)));
     profile.coLearners = current.coLearners.map((_,i) =>
-      Object.fromEntries(nameFields.map(([key]) => [key,values.get(i+"."+key)])));
+      Object.fromEntries(coFields.map(([key]) => [key,values.get(i+"."+key)])));
     const learnerId = current.id;
     busy(event.submitter,status,async () => {
       await api("adminSaveLearnerProfile",{token:token(),learnerId,profile});
