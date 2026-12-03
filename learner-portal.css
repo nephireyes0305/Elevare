@@ -157,7 +157,7 @@
 .learner-portal-page {
   --portal-width: 1160px;
   margin: 0;
-  background: #f0f2f4;
+  background: #f3f5f9;
 }
 .learner-portal-page .portal-container,
 .learner-portal-page .portal-main {
@@ -167,9 +167,9 @@
 }
 .portal-topbar {
   min-height: 76px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
 }
 .portal-brand, .portal-account {
@@ -179,10 +179,10 @@
   min-width: 0;
   color: #192943;
 }
-.portal-brand { text-decoration: none; }
+.portal-brand { grid-column: 2; grid-row: 1; justify-self: center; text-decoration: none; }
 .portal-brand img { width: clamp(66px, 10vw, 102px); height: auto; object-fit: contain; }
-.portal-brand small, .portal-account small { display: block; color: #566578; }
-.portal-account { font-size: .88rem; text-align: left; }
+.portal-account small { display: block; color: #566578; }
+.portal-account { grid-column: 3; grid-row: 1; justify-self: end; max-width: 100%; font-size: .88rem; text-align: left; }
 .portal-account[hidden], .portal-id-card[hidden] { display: none; }
 .portal-account strong { overflow-wrap: anywhere; }
 .portal-avatar {
@@ -192,11 +192,12 @@
   place-items: center;
   border-radius: 50%;
   background: #e6edf2;
-  color: #203951;
+  color: #192943;
   font-weight: 700;
 }
 .portal-hero {
-  background: linear-gradient(110deg, #203b47, #1f354c);
+  border-bottom: 3px solid #eea35c;
+  background: #192943;
   color: white;
 }
 .portal-hero-inner {
@@ -236,9 +237,9 @@
   box-shadow: 0 6px 24px rgb(22 38 54 / 7%);
 }
 .portal-signed-in #learner-dashboard .portal-nav button[aria-selected="true"] {
-  background: #eaf0f2;
-  color: #203b47;
-  box-shadow: none;
+  background: #192943;
+  color: #fff;
+  box-shadow: inset 3px 0 #eea35c;
 }
 .portal-signed-in .portal-content { min-width: 0; padding-top: 1rem; }
 .portal-signed-in #learner-status:not(:empty) { margin-left: 230px; }
@@ -246,7 +247,6 @@
   .portal-hero-inner { grid-template-columns: 1fr; }
   .portal-account small { font-size: .72rem; }
   .portal-brand img { width: 62px; }
-  .portal-brand small { display: none; }
   .portal-signed-in #learner-dashboard:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
   .portal-signed-in #learner-dashboard .portal-sidebar { margin-top: -28px; }
   .portal-signed-in .portal-content { padding-top: 0; }
@@ -255,3 +255,41 @@
 .portal-signed-in .portal-main { display: flex; flex-direction: column; }
 .portal-signed-in #learner-status { order: 1; }
 .portal-signed-in #learner-status:empty { display: none; }
+
+.learner-portal-page .portal-hero h1::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 3px;
+  margin: .65rem 0;
+  background: #eea35c;
+}
+
+/* Homepage footer styles, scoped to the Learner Portal. */
+.learner-portal-page .footer { background: #09152c; color: white; padding-block: 44px 20px; }
+.learner-portal-page .footer .wrap { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; }
+.learner-portal-page .footer .footer-grid { display: grid; grid-template-columns: 1.45fr .8fr 1.1fr 1fr; gap: 24px 32px; align-items: start; }
+.learner-portal-page .footer h2 { font: 700 15px/1.4 Arial,Helvetica,sans-serif; letter-spacing: normal; margin: 0 0 12px; color: white; }
+.learner-portal-page .footer p { margin: 0; color: #bac8df; font-size: 14px; }
+.learner-portal-page .footer p+p { margin-top: 6px; }
+.learner-portal-page .footer ul { list-style: none; padding: 0; margin: 0; }
+.learner-portal-page .footer nav li+li { margin-top: 5px; }
+.learner-portal-page .footer a { color: #d7e2f3; text-decoration: none; font-size: 14px; }
+.learner-portal-page .footer a:hover { color: #ffdc91; text-decoration: underline; text-underline-offset: 4px; }
+.learner-portal-page .footer-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+.learner-portal-page .footer-brand img { object-fit: contain; background: white; border-radius: 6px; }
+.learner-portal-page .footer .social-placeholders { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+.learner-portal-page .footer .social-placeholders li { border: 1px solid #8292ab66; border-radius: 4px; padding: 3px 8px; color: #d7e2f3; font-size: 13px; }
+.learner-portal-page .footer .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid #ffffff2b; margin-top: 32px; padding-top: 16px; gap: 8px 24px; }
+.learner-portal-page .footer .footer-bottom :is(p,a) { font-size: 13px; }
+@media (max-width: 940px) {
+  .learner-portal-page .footer .footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 480px) {
+  .learner-portal-page .footer .footer-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .portal-topbar { row-gap: .15rem; padding-block: .5rem; }
+  .portal-account { grid-column: 1 / -1; grid-row: 2; }
+}
