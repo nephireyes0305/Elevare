@@ -8,7 +8,7 @@
     dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Manila"
   });
   const formatDate = timestamp => Number.isFinite(timestamp) ? time.format(timestamp) : "—";
-  const order = {"Pending":0,"On Going":1,"Not Started":2};
+  const order = {"Pending":0,"On Going":1,"Not Started":2,"Completed":3};
   let records = [];
   let ambassadors = [];
   let existingLearners = [];
