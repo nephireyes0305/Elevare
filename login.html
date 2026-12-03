@@ -12,7 +12,7 @@
 </form>
 <dialog id="forgot-dialog" aria-labelledby="forgot-title"><h2 id="forgot-title">Forgot password?</h2>
 <form id="forgot-form" method="post"><label>Username<input name="username" autocomplete="username" maxlength="80" required></label>
-<p class="dialog-status" role="status"></p><button class="button">Request password reset</button> <button type="button" data-close>Cancel</button></form></dialog>
+<p class="dialog-status" role="status"></p><div class="portal-dialog-actions"><button type="submit" class="button">Request password reset</button><button type="button" class="button portal-dialog-cancel" data-close>Cancel</button></div></form></dialog>
 <div id="learner-dashboard" hidden>
 <div class="portal-sidebar">
 <div class="portal-nav" role="tablist" aria-label="Learner portal">
@@ -30,7 +30,7 @@
 <h2 id="welcome-learner">Dashboard</h2>
 <div class="learner-grid dashboard-summary">
 <article class="portal-tile"><h3>Training progress</h3><p id="dashboard-progress-label"></p><progress id="dashboard-progress" max="100" value="0" aria-label="Training progress"></progress></article>
-<article class="portal-tile"><h3>Donation remaining</h3><p id="contribution-balance"></p><small>Recorded CareLink contribution balance</small></article>
+<article class="portal-tile"><h3>Donation balance</h3><p id="contribution-balance"></p><small id="dashboard-donation-breakdown"></small></article>
 </div>
 <h3>Benefits countdown</h3><div id="benefit-countdowns" class="learner-grid"></div>
 <h3>Transparency</h3><div id="fund-overview" class="learner-grid"></div>
@@ -50,11 +50,11 @@
 <label>Request for<select name="subjectId" required></select></label>
 <label>Request details<textarea name="details" required maxlength="2000"></textarea></label>
 <label>Optional supporting document (JPG, PNG or PDF, up to 2 MB)<input name="receipt" type="file" accept="image/png,image/jpeg,application/pdf"></label>
-<p class="dialog-status" role="status"></p><button class="button">Submit</button><button type="button" data-close>Cancel</button></form></dialog>
+<p class="dialog-status" role="status"></p><div class="portal-dialog-actions"><button type="submit" class="button">Submit</button><button type="button" class="button portal-dialog-cancel" data-close>Cancel</button></div></form></dialog>
 <h3>My assistance requests</h3><div id="assistance-history"></div></section>
 <section id="my-donations" class="learner-card" role="tabpanel" aria-labelledby="tab-donations" tabindex="0" hidden>
 <h2>Donations</h2>
-<div class="portal-donation-summary"><small>Total recorded contributions and accepted donations</small><strong id="donation-total">₱0.00</strong></div>
+<div class="portal-donation-summary"><small>Donation balance</small><strong id="donation-total">₱0.00</strong><small id="donation-breakdown"></small></div>
 <button type="button" class="button" data-dialog="donate-dialog">Donate</button>
 <h3>Contribution history</h3><div id="contribution-history"></div>
 <form id="statement-form" method="post"><div class="learner-grid"><label>From date<input type="date" name="from" required></label><label>Through date<input type="date" name="through" required></label></div>
@@ -64,11 +64,11 @@
 <img id="donation-qr" src="assets/BPIQR.jpg" alt="Elevare BPI payment QR" width="200">
 </div>
 <form id="donation-request" method="post" enctype="multipart/form-data">
-<label>Amount (₱)<input name="amount" type="number" min="0.01" max="99999999.99" step="0.01" required></label>
+<label>Amount (₱) · Minimum ₱200<input name="amount" type="number" min="200" max="99999999.99" step="0.01" required></label>
 <label>Payment method<select name="method" required><option>GCash</option><option>Maya</option><option>MariBank</option><option>Bank Transfer</option></select></label>
 <label>Payment reference<input name="reference" maxlength="80" required></label>
 <label>Payment screenshot or receipt (JPG, PNG or PDF, up to 2 MB)<input name="receipt" type="file" accept="image/png,image/jpeg,application/pdf" required></label>
-<p class="dialog-status" role="status"></p><button class="button">Submit donation</button><button type="button" data-close>Cancel</button></form></dialog>
+<p class="dialog-status" role="status"></p><div class="portal-dialog-actions"><button type="submit" class="button">Submit donation</button><button type="button" class="button portal-dialog-cancel" data-close>Cancel</button></div></form></dialog>
 <h3>My donations</h3><div id="donation-history"></div></section>
 <section id="my-profile" class="learner-card" role="tabpanel" aria-labelledby="tab-profile" tabindex="0" hidden><h2>My profile</h2><div role="tablist" class="profile-nav" aria-label="Profile">
 <button type="button" role="tab" id="profile-learner" aria-selected="true" aria-controls="learner-detail">Learner</button>
@@ -77,18 +77,23 @@
 <div id="co-detail" role="tabpanel" aria-labelledby="profile-co" tabindex="0" hidden><div id="co-learner-list"></div></div></section>
 <section id="my-requests" class="learner-card" role="tabpanel" aria-labelledby="tab-requests" tabindex="0" hidden>
 <h2>Requests</h2><div class="request-grid">
-<button id="request-growth" type="button"><span aria-hidden="true">☆</span>Request to be Ambassador</button>
+<button id="request-growth" type="button"><span aria-hidden="true">☆</span>Request to be Growth Ambassador</button>
 <button id="request-password" type="button"><span aria-hidden="true">⚿</span>Request Password Reset</button>
 <button type="button" data-dialog="email-dialog"><span aria-hidden="true">@</span>Request Email Address Change</button>
 <button type="button" data-dialog="contact-dialog"><span aria-hidden="true">✉</span>Contact Admin</button>
 </div><div id="email-history"></div>
+<dialog id="growth-request-confirmation" aria-labelledby="growth-request-title">
+<h2 id="growth-request-title">Growth Ambassador request sent</h2>
+<p>Please wait for an email from the Elevare admin. It will explain the application process and requirements and include a link to enter your information and upload the required attachments.</p>
+<div class="portal-dialog-actions"><button type="button" class="button" data-close autofocus>Got it</button></div>
+</dialog>
 <dialog id="contact-dialog" aria-labelledby="contact-title"><h2 id="contact-title">Contact Admin</h2>
 <form id="contact-admin" method="post" enctype="multipart/form-data">
 <label>Subject<input name="subject" maxlength="120" required></label>
 <label>Message<textarea name="message" maxlength="2000" required></textarea></label>
 <label>Attachment (optional, JPG, PNG or PDF, up to 2 MB)<input name="receipt" type="file" accept="image/jpeg,image/png,application/pdf"></label>
-<p class="dialog-status" role="status"></p><button class="button">Send message</button><button type="button" data-close>Cancel</button></form></dialog>
+<p class="dialog-status" role="status"></p><div class="portal-dialog-actions"><button type="submit" class="button">Send message</button><button type="button" class="button portal-dialog-cancel" data-close>Cancel</button></div></form></dialog>
 <dialog id="email-dialog" aria-labelledby="email-title"><h2 id="email-title">Request Email Address Change</h2>
 <form id="email-request" method="post"><label>New email address<input name="email" type="email" maxlength="254" required></label>
-<p class="dialog-status" role="status"></p><button class="button">Send request</button><button type="button" data-close>Cancel</button></form></dialog></section>
+<p class="dialog-status" role="status"></p><div class="portal-dialog-actions"><button type="submit" class="button">Send request</button><button type="button" class="button portal-dialog-cancel" data-close>Cancel</button></div></form></dialog></section>
 </div></div></main></body></html>

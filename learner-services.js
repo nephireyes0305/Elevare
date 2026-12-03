@@ -86,6 +86,19 @@ function scheduleText(training) {
 
 let ledger = [];
 
+function renderDonationBalance(contributionBalance,donations) {
+  const sumCents = status=>donations.filter(row=>row.status===status)
+    .reduce((sum,row)=>sum+Math.round(Number(row.amount)*100),0);
+  const confirmed = Math.round((contributionBalance ?? 0)*100)+sumCents("Accepted");
+  const pending = sumCents("Pending Review");
+  const total = money((confirmed+pending)/100);
+  const breakdown = money(confirmed/100)+" confirmed · "+money(pending/100)+" pending review";
+  get("contribution-balance").textContent = total;
+  get("donation-total").textContent = total;
+  get("dashboard-donation-breakdown").textContent = breakdown;
+  get("donation-breakdown").textContent = breakdown;
+}
+
 async function loadLearner() {
   const {profile,progress,catalog,eligibility,donations,assistance,emailChanges,balance,contributions=[],fund,news=[],interests=[]} =
     await service("learnerPortal",{token:learnerToken});
@@ -98,7 +111,7 @@ async function loadLearner() {
   get("dashboard-progress").value = percentage;
   get("dashboard-progress-label").textContent = get("progress-label").textContent;
   get("welcome-learner").textContent = "Welcome, "+profile.name;
-  get("contribution-balance").textContent = balance == null ? "No recorded balance" : money(balance);
+  renderDonationBalance(balance,donations);
   const transparency = get("fund-overview");
   transparency.replaceChildren();
   if (fund) {
@@ -116,8 +129,6 @@ async function loadLearner() {
   ledger = [...contributions,...donations.map(row=>({date:new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Manila"}).format(row.date),
     type:"Donation",reference:row.reference,amount:row.amount,deduction:0,net:row.status==="Accepted" ? row.amount : "",
     status:row.status}))];
-  get("donation-total").textContent = money(contributions.reduce((sum,row)=>sum+row.amount,0)+
-    donations.filter(row=>row.status==="Accepted").reduce((sum,row)=>sum+row.amount,0));
   renderTrainingCards(catalog,progress,interests,finished);
   const countdowns = get("benefit-countdowns");
   countdowns.replaceChildren();
@@ -191,9 +202,11 @@ function setupLearner() {
     await service("portalContactAdmin",{...values,token:learnerToken});
     learnerMessage.textContent = "Your request was sent to the admin.";
   }
-  for (const [id,kind] of [["request-growth","growth"],["request-password","password"]]) {
-    get(id).onclick = event=>run(event.currentTarget,learnerMessage,()=>contact({kind}));
-  }
+  get("request-growth").onclick = event=>run(event.currentTarget,learnerMessage,async()=>{
+    await contact({kind:"growth"});
+    get("growth-request-confirmation").showModal();
+  });
+  get("request-password").onclick = event=>run(event.currentTarget,learnerMessage,()=>contact({kind:"password"}));
   get("contact-admin").onsubmit = event=>{
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.target));
