@@ -25,6 +25,14 @@ async function load() {
   }
   const result = await call("growthApplication",{token});
   login.hidden = true;
+  if (result.status === "Approved") {
+    const link = document.createElement("a");
+    link.href = "ambassador-portal.html";
+    link.textContent = "Open Growth Ambassador Portal";
+    status.replaceChildren(link);
+    form.hidden = true;
+    return;
+  }
   form.hidden = !["Invited","Correction Requested"].includes(result.status);
   status.textContent = result.status === "Invited" ? "Your application is open." :
     result.status ? result.status+(result.comment ? " · "+result.comment : "") :
@@ -51,7 +59,7 @@ function readFile(file) {
 login.onsubmit = event=>{
   event.preventDefault();
   run(event.submitter,async()=>{
-    const result = await call("login",Object.fromEntries(new FormData(login)));
+    const result = await call("loginElevareMember",Object.fromEntries(new FormData(login)));
     token = result.token;
     sessionStorage.setItem(key,token);
     login.reset();

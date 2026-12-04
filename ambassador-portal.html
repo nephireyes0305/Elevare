@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Growth Ambassador Portal | Elevare</title>
+  <link rel="stylesheet" href="admin-base.css">
+  <link rel="stylesheet" href="ambassador-portal.css">
+  <script src="ambassador-portal.js" defer></script>
+</head>
+<body>
+  <header class="amb-brand"><a href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services"></a></header>
+  <div class="amb-banner"><div class="amb-wrap">
+    <h1>Growth Ambassador Portal</h1>
+    <p id="amb-account">Sign in with your Elevare learner account.</p>
+  </div></div>
+  <main class="amb-wrap">
+    <p id="amb-status" role="status"></p>
+    <form id="amb-login" class="amb-card amb-login" method="post">
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="amb-primary">Sign in</button>
+    </form>
+    <div id="amb-dashboard" hidden>
+      <nav class="amb-nav" aria-label="Ambassador sections">
+        <a href="#referrals">Referrals</a><a href="#commissions">Commissions</a><a href="#opportunities">Trainings &amp; perks</a>
+        <a href="#bank">Bank details</a><a href="#messages">Messages</a>
+        <button id="amb-logout" type="button">Sign out</button>
+      </nav>
+      <section class="amb-card" id="referrals">
+        <h2>My referrals</h2><div class="amb-table"><table>
+          <thead><tr><th>Learner</th><th>Submitted</th><th>Status</th></tr></thead>
+          <tbody id="amb-referrals"></tbody>
+        </table></div><p id="amb-referral-empty" hidden>No referrals on record.</p>
+      </section>
+      <section class="amb-card" id="commissions">
+        <h2>Commissions</h2>
+        <p>Earn ₱400 per verified learner you referred. Totals use the verification date in Philippine time, with weeks starting on Monday. Earned totals include bonuses already marked paid.</p>
+        <div class="amb-metrics" id="amb-totals"></div>
+        <div class="amb-table"><table>
+          <thead><tr><th>Date earned</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="amb-commissions"></tbody>
+        </table></div><p id="amb-commission-empty" hidden>No commission entries on record.</p>
+      </section>
+      <section class="amb-card" id="opportunities">
+        <h2>Upcoming trainings</h2><div id="amb-training"></div>
+        <h2>Exclusive perks</h2><div id="amb-perks"></div>
+      </section>
+      <section class="amb-card" id="bank">
+        <h2>Bank details</h2><p id="amb-current-bank"></p>
+        <form id="amb-bank-form" method="post">
+          <label>BPI account holder<input name="holder" maxlength="120" required></label>
+          <label>BPI account number<input name="account" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]{10}" maxlength="10" required></label>
+          <label>Confirm BPI account number<input name="confirmAccount" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]{10}" maxlength="10" required></label>
+          <button class="amb-primary">Update bank details</button>
+        </form>
+      </section>
+      <section class="amb-card" id="messages">
+        <h2>Send an email</h2>
+        <form id="amb-message-form" method="post">
+          <label>Recipient<select name="recipient" id="amb-recipients" required></select></label>
+          <label>Subject<input name="subject" maxlength="120" required></label>
+          <label>Message<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+          <button class="amb-primary">Send email</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
