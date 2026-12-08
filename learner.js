@@ -59,6 +59,9 @@ function registration() {
   });
   const submit = form.querySelector("[type=submit]");
   const chooser = form.elements.ambassadorId;
+  for (const group of form.querySelectorAll("[data-co-learner]")) {
+    bindCoLearnerBirthdate(group.querySelector('[name="coBirthdate"]'),group.querySelector('[name="coAge"]'));
+  }
   const requestId = crypto.randomUUID();
   api("listLearnerAmbassadors").then(({ambassadors}) => {
     chooser.replaceChildren(new Option("Select your ambassador",""));
@@ -87,7 +90,7 @@ function registration() {
     fields.coLearners = [...form.querySelectorAll("[data-co-learner]")].map(group=>{
       const value = key=>group.querySelector('[name="'+key+'"]').value;
       return {firstName:value("firstName"),middleName:value("middleName"),lastName:value("lastName"),
-        suffix:value("suffix"),age:value("coAge"),gender:value("coGender"),contact:value("coContact")};
+        suffix:value("suffix"),birthdate:value("coBirthdate"),gender:value("coGender"),contact:value("coContact")};
     });
     busy(submit,status,async () => {
       fields.receipt = await readReceipt(data.get("receipt"));

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js?v=admin-management" defer></script><script src="admin-accounts.js" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><link rel="stylesheet" href="admin-executive.css"><script src="admin-operations.js" defer></script><link rel="stylesheet" href="portal-chrome.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js?v=admin-management" defer></script><script src="co-learner-birthdate.js" defer></script><script src="admin-accounts.js?v=co-learner-birthdate" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><link rel="stylesheet" href="admin-executive.css"><script src="admin-operations.js" defer></script><link rel="stylesheet" href="portal-chrome.css"></head>
 <body data-page="admin" class="elevare-admin-page"><header class="shared-portal-brandbar admin-brandbar"><a class="shared-portal-brand" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services"></a></header>
 <header class="admin-banner shared-portal-banner"><div class="shared-portal-banner-inner admin-banner-inner"><h1>Admin Portal</h1><p>Manage learner approvals, training, and ambassador operations.</p></div></header>
 <main class="learner-shell learner-page">
@@ -95,11 +95,11 @@
 <button type="button" data-growth-decision="Declined" hidden>Decline</button>
 <button type="button" data-growth-decision="Correction Requested" hidden>Request Corrections</button>
 </div></dialog>
-<dialog id="learner-account-window">
-<form method="dialog"><button>Close</button></form>
-<h2>Manage Learner</h2><p id="account-status" role="status"></p>
+<dialog id="learner-account-window" aria-labelledby="manage-learner-title">
+<button class="dialog-close" type="button" id="close-learner-account" aria-label="Close Manage Learner">×</button>
+<h2 id="manage-learner-title">Manage Learner</h2><p id="account-status" role="status"></p>
 <form id="learner-profile" hidden><div id="account-fields" class="learner-grid"></div>
-<div class="admin-range"><button class="button" type="submit">Save changes</button><button type="button" id="send-password-reset">Send password reset link</button></div></form>
+<div class="admin-range"><button class="button" type="submit">Save changes</button><button class="button" type="button" id="send-password-reset">Send password reset link</button><button class="button" type="button" id="cancel-learner-account">Cancel</button></div></form>
 </dialog>
 <dialog id="review-window"><form method="dialog"><button>Close</button></form>
 <h2>Verify Registration</h2>
