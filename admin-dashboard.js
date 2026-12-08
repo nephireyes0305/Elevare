@@ -14,6 +14,40 @@
   let existingLearners = [];
   let selectedAmbassador = "";
   let exportRows = null;
+  const money = new Intl.NumberFormat("en-PH",{style:"currency",currency:"PHP"});
+  const payment = record => record.amountPaid == null ? "Not recorded" : money.format(record.amountPaid);
+
+  function adminRequest(action,data = {}) {
+    return api(action,{...data,token:sessionStorage.getItem("elevare-review-session")});
+  }
+
+  async function archive(kind,item,control) {
+    if (!confirm("Archive " + item.name + "? Their access will be disabled and their report history retained.")) return;
+    control.disabled = true;
+    try {
+      await adminRequest("adminArchiveElevareAccount",{kind,id:item.id,confirmation:item.id});
+      await refresh();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      control.disabled = false;
+    }
+  }
+
+  async function recordAmount(record,control) {
+    const amount = prompt("Enter the verified registration amount in pesos from the receipt.",record.amountPaid ?? "");
+    if (amount === null) return;
+    control.disabled = true;
+    try {
+      await adminRequest("adminSetRegistrationAmount",{id:record.id,amount});
+      await refresh();
+      get("report-range").requestSubmit();
+    } catch (error) {
+      get("report-status").textContent = error.message;
+    } finally {
+      control.disabled = false;
+    }
+  }
 
   function button(label, action) {
     const item = document.createElement("button");
@@ -21,6 +55,12 @@
     item.textContent = label;
     item.addEventListener("click",action);
     return item;
+  }
+
+  function actions(...buttons) {
+    const container = document.createElement("div");
+    container.append(...buttons);
+    return container;
   }
 
   function table(node, headers, rows, empty) {
@@ -64,13 +104,14 @@
   function renderLearners() {
     const sort = get("learner-sort").value;
     const recent = (a,b) => (b.submittedAt ?? -Infinity) - (a.submittedAt ?? -Infinity);
-    const rows = [...records,...existingLearners].sort((a,b) => {
+    const rows = [...records,...existingLearners].filter(r => r.status !== "Archived").sort((a,b) => {
       if (sort === "status") return (order[a.trainingStatus] ?? 9) - (order[b.trainingStatus] ?? 9) || recent(a,b);
       if (sort === "oldest") return (a.submittedAt ?? Infinity) - (b.submittedAt ?? Infinity);
       return recent(a,b);
     });
     table(get("learner-list"),["Learner","ID","Enrollment date","Application","Training status","Completed","Action"],rows.map(r =>
-      [r.name,r.id,formatDate(r.submittedAt),r.status,r.trainingStatus,r.completedTrainings + " of 2",button("Manage",() => window.openElevareLearnerAccount(r.id,ambassadors,refresh))]
+      [r.name,r.id,formatDate(r.submittedAt),r.status,r.trainingStatus,r.completedTrainings + " of 2",actions(button("Manage",() => window.openElevareLearnerAccount(r.id,ambassadors,refresh)),
+        button("Archive",event => archive("learner",r,event.currentTarget)))]
     ),"No learners found.");
   }
 
@@ -98,7 +139,8 @@
     renderLearners();
     table(get("ambassador-list"),["Ambassador","ID","Status","Referrals","Action"],ambassadors.map(item => [
       item.name,item.id,item.status,records.filter(r => r.ambassadorId === item.id).length,
-      button("View referrals",() => { selectedAmbassador = item.id; renderReferrals(); })
+      actions(button("View referrals",() => { selectedAmbassador = item.id; renderReferrals(); }),
+        ...(item.status === "Archived" ? [] : [button("Archive",event => archive("ambassador",item,event.currentTarget))]))
     ]),"No ambassadors found.");
     renderReferrals();
   }
@@ -144,16 +186,21 @@
       groups.get(key).push(record);
     }
     summary.textContent = matches.length + " registrations · " + formatDate(start) + " through " + formatDate(end);
-    exportRows = [["Ambassador","Total registrations","Learner","Learner ID","Registration time (Philippines)","Application status"]];
+    exportRows = [["Ambassador","Total registrations","Learner","Learner ID","Registration time (Philippines)","Application status","Verified registration amount (PHP)"]];
     for (const entries of [...groups.values()].sort((a,b) => (a[0].ambassador || "").localeCompare(b[0].ambassador || ""))) {
       const name = entries[0].ambassador || "Unassigned";
       const heading = document.createElement("h3");
       heading.textContent = name + " · " + entries.length;
       const list = document.createElement("div");
       const rows = entries.map(r => [r.name,r.id,formatDate(r.submittedAt),r.status]);
-      table(list,["Learner","Learner ID","Registered","Application status"],rows,"No registrations.");
+      table(list,["Learner","Learner ID","Registered","Application status","Amount paid","Payment action"],
+        rows.map((row,index) => {
+          const record = entries[index];
+          return [...row,payment(record),record.status === "Verified"
+            ? button("Record amount",event => recordAmount(record,event.currentTarget)) : null];
+        }),"No registrations.");
       output.append(heading,list);
-      exportRows.push(...rows.map(row => [name,entries.length,...row]));
+      exportRows.push(...rows.map((row,index) => [name,entries.length,...row,entries[index].amountPaid ?? ""]));
     }
     get("export-report").disabled = !matches.length;
   }
@@ -172,6 +219,50 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   }
+
+  const messageForm = get("admin-message");
+  const mailStatus = get("admin-message-status");
+  async function loadRecipients() {
+    const audience = messageForm.elements.audience.value;
+    const individual = audience === "learner" || audience === "ambassador";
+    get("admin-message-recipient").hidden = !individual;
+    const select = messageForm.elements.recipient;
+    select.required = individual;
+    select.replaceChildren(new Option("Choose recipient",""));
+    if (!individual) return;
+    try {
+      const directory = await adminRequest("adminElevareMailDirectory");
+      if (messageForm.elements.audience.value !== audience) return;
+      const recipients = audience === "learner" ? directory.learners : directory.ambassadors;
+      for (const person of recipients) select.add(new Option(person.name + " · " + person.id,person.id));
+    } catch (error) {
+      mailStatus.textContent = error.message;
+    }
+  }
+  messageForm.elements.audience.addEventListener("change",loadRecipients);
+  messageForm.addEventListener("submit",async event => {
+    event.preventDefault();
+    const control = event.submitter;
+    const data = Object.fromEntries(new FormData(messageForm));
+    const payload = {audience:data.audience,id:data.recipient,subject:data.subject,message:data.message};
+    control.disabled = true;
+    mailStatus.textContent = "";
+    try {
+      const {count} = await adminRequest("adminSendElevareMessage",payload);
+      if (!confirm("Send this message to " + count + " unique email address(es)?")) return;
+      const result = await adminRequest("adminSendElevareMessage",{...payload,confirmed:true,expectedCount:count});
+      mailStatus.textContent = result.sent + " accepted for sending. " + (result.remaining
+        ? result.remaining + " not sent. Review the Apps Script execution before retrying the audience." : "");
+      if (!result.remaining) {
+        messageForm.reset();
+        loadRecipients();
+      }
+    } catch (error) {
+      mailStatus.textContent = error.message;
+    } finally {
+      control.disabled = false;
+    }
+  });
 
   const tabs = [...portal.querySelectorAll("[data-view]")];
   for (const tab of tabs) {

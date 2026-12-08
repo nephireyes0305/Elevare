@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js" defer></script><script src="admin-accounts.js" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><link rel="stylesheet" href="admin-executive.css"><script src="admin-operations.js" defer></script><link rel="stylesheet" href="portal-chrome.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js?v=admin-management" defer></script><script src="admin-accounts.js" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><link rel="stylesheet" href="admin-executive.css"><script src="admin-operations.js" defer></script><link rel="stylesheet" href="portal-chrome.css"></head>
 <body data-page="admin" class="elevare-admin-page"><header class="shared-portal-brandbar admin-brandbar"><a class="shared-portal-brand" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services"></a></header>
 <header class="admin-banner shared-portal-banner"><div class="shared-portal-banner-inner admin-banner-inner"><h1>Admin Portal</h1><p>Manage learner approvals, training, and ambassador operations.</p></div></header>
 <main class="learner-shell learner-page">
@@ -18,6 +18,7 @@
 <button type="button" data-view="donations" aria-pressed="false">Donations</button>
 <button type="button" data-view="email" aria-pressed="false">Email changes</button>
 <button type="button" data-view="assistance" aria-pressed="false">Assistance Requests</button>
+<button type="button" data-view="messaging" aria-pressed="false">Send email</button>
 <button type="button" data-view="reports" aria-pressed="false">Reports</button>
 </nav><button type="button" id="sign-out">Sign out</button></div>
 <div class="executive-workspace"><div id="dashboard-status" role="status"></div><p id="services-status" role="status"></p>
@@ -58,6 +59,20 @@
 </section><section class="admin-panel" id="view-email" hidden><h2>Email changes</h2><section class="learner-card"><h3>Email change requests</h3><p>Confirm ownership of the new email, then use Learners → Manage to update it before accepting the request.</p><div id="email-admin-list"></div></section>
 </section>
 <section class="admin-panel" id="view-assistance" hidden><h2>Assistance Requests</h2><p id="assistance-admin-status" role="status"></p><button type="button" id="refresh-assistance">Refresh requests</button><div id="assistance-admin-list"></div></section>
+<section class="admin-panel" id="view-messaging" hidden>
+<h2>Send email</h2>
+<form id="admin-message">
+<label>Audience <select name="audience" required>
+<option value="everyone">Everyone</option><option value="ambassadors">All ambassadors</option>
+<option value="learner">Specific learner</option><option value="ambassador">Specific ambassador</option>
+</select></label>
+<div id="admin-message-recipient" hidden><label>Recipient <select name="recipient"></select></label></div>
+<label>Subject <input name="subject" required maxlength="150"></label>
+<label>Message <textarea name="message" required maxlength="10000" rows="7"></textarea></label>
+<button type="submit">Review and send</button>
+</form>
+<p id="admin-message-status" role="status"></p>
+</section>
 <section class="admin-panel" id="view-reports" hidden><h2>Ambassador referral report</h2><p>Counts all applications submitted in the selected period. Times are Philippine time (UTC+8).</p>
 <form id="report-range" class="admin-range">
 <label>From<input name="start" type="datetime-local" required></label><label>Through<input name="end" type="datetime-local" required></label><button class="button" type="submit">Generate report</button><button type="button" id="export-report" disabled>Download CSV</button></form><p id="report-status" role="status"></p><div id="report-output"></div></section>
