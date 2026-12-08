@@ -27,3 +27,30 @@ body { color:var(--amb-navy); background:#f3f5f9; margin:0; }
 .amb-table table { border-collapse:collapse; width:100%; text-align:left; }
 .amb-table :is(th,td) { padding:.6rem; border-bottom:1px solid #dce2ec; }
 #amb-status:not(:empty) { margin-top:.85rem; padding:.65rem .8rem; background:#fff; border-left:3px solid var(--amb-orange); }
+:root { --amb-navy:#591d2f; --amb-orange:#e3ba78; }
+body { background:#f3eae3; color:#3f242c; }
+.amb-banner { background:radial-gradient(ellipse at 75% 20%,#864052 0,transparent 60%),linear-gradient(125deg,#391420,#651f34); padding-bottom:3.8rem; }
+#amb-dashboard:not([hidden]) { position:relative; grid-template-columns:205px minmax(0,1fr); align-items:start; margin-top:-2.15rem; padding-top:0; }
+.amb-content { min-width:0; }
+.amb-nav { background:#fff9f3; border:1px solid #d8c1b2; border-radius:1rem; padding:.65rem; box-shadow:0 10px 30px #50203126; display:grid; }
+.amb-nav button { text-align:left; background:transparent; border-color:transparent; }
+.amb-nav button[aria-pressed=true],.amb-primary { background:#591d2f; color:#fff9f3; }
+.amb-nav button[aria-pressed=true]:hover,.amb-primary:hover { background:#742b42; }
+.amb-card,.amb-dialog { border:1px solid #e2cec3; background:#fffcf9; box-shadow:0 8px 28px #50203112; }
+.amb-card h2,.amb-dialog h2 { color:#591d2f; font-family:Georgia,serif; }
+.amb-dialog { width:min(560px,calc(100% - 2rem)); max-height:86vh; overflow:auto; border-radius:1rem; padding:1.5rem; }
+.amb-dialog::backdrop { background:#32131f99; }
+.amb-dialog form { display:grid; gap:.75rem; }
+.amb-heading,.amb-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; }
+.amb-actions { justify-content:flex-end; }
+.amb-muted { color:#6b4751; }
+.amb-card form.amb-range { display:flex; align-items:end; flex-wrap:wrap; max-width:none; }
+.amb-tile { background:#f6eae1; border-color:#dec8bb; }
+.amb-table :is(th,td) { overflow-wrap:anywhere; }
+#amb-status:empty { display:none; }
+body:has(#amb-dashboard:not([hidden])) #amb-status:not(:empty) { position:relative; z-index:1; margin:0 0 2.5rem; }
+@media(max-width:720px) {
+ #amb-dashboard:not([hidden]) { grid-template-columns:1fr; }
+ .amb-nav { display:flex; overflow:auto; flex-wrap:nowrap; }
+ .amb-nav button { flex:0 0 auto; }
+}

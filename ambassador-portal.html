@@ -7,15 +7,15 @@
   <link rel="stylesheet" href="admin-base.css">
   <link rel="stylesheet" href="ambassador-portal.css">
   <script src="ambassador-portal.js" defer></script>
-</head>
+<link rel="stylesheet" href="portal-chrome.css"></head>
 <body>
-  <header class="amb-brand"><a href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services"></a></header>
-  <div class="amb-banner"><div class="amb-wrap">
+  <header class="amb-brand shared-portal-brandbar"><a class="shared-portal-brand" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services"></a></header>
+  <div class="amb-banner shared-portal-banner"><div class="amb-wrap shared-portal-banner-inner">
     <h1>Growth Ambassador Portal</h1>
     <p id="amb-account">Sign in with your Elevare learner account.</p>
   </div></div>
   <main class="amb-wrap">
-    <p id="amb-status" role="status"></p>
+    <div class="amb-notice" id="amb-notice" hidden><p id="amb-status" role="status"></p><button type="button" id="amb-notice-close" class="amb-secondary" aria-label="Dismiss notification">Close</button></div>
     <form id="amb-login" class="amb-card amb-login" method="post">
       <label>Username<input name="username" autocomplete="username" required></label>
       <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
@@ -23,47 +23,68 @@
     </form>
     <div id="amb-dashboard" hidden>
       <nav class="amb-nav" aria-label="Ambassador sections">
-        <a href="#referrals">Referrals</a><a href="#commissions">Commissions</a><a href="#opportunities">Trainings &amp; perks</a>
-        <a href="#bank">Bank details</a><a href="#messages">Messages</a>
+        <button type="button" data-tab="referrals" aria-pressed="true">Referrals</button>
+        <button type="button" data-tab="commissions" aria-pressed="false">Commissions</button>
+        <button type="button" data-tab="opportunities" aria-pressed="false">Trainings</button>
+        <button type="button" data-tab="perks" aria-pressed="false">Exclusive perks</button>
+        <button type="button" data-tab="bank" aria-pressed="false">Bank details</button>
+        <button type="button" data-tab="messages" aria-pressed="false">Contact us</button>
         <button id="amb-logout" type="button">Sign out</button>
-      </nav>
+      </nav><div class="amb-content">
       <section class="amb-card" id="referrals">
-        <h2>My referrals</h2><div class="amb-table"><table>
-          <thead><tr><th>Learner</th><th>Submitted</th><th>Status</th></tr></thead>
+        <div class="amb-heading"><h2>My referrals</h2><button type="button" class="amb-primary" id="compose-referral">Email referrals</button></div><div class="amb-table"><table>
+          <thead><tr><th>Learner</th><th>Contact number</th><th>Email</th><th>Status</th></tr></thead>
           <tbody id="amb-referrals"></tbody>
         </table></div><p id="amb-referral-empty" hidden>No referrals on record.</p>
       </section>
-      <section class="amb-card" id="commissions">
+      <section class="amb-card" id="commissions" hidden>
         <h2>Commissions</h2>
         <p>Earn ₱400 per verified learner you referred. Totals use the verification date in Philippine time, with weeks starting on Monday. Earned totals include bonuses already marked paid.</p>
         <div class="amb-metrics" id="amb-totals"></div>
+        <form id="amb-commission-filter" class="amb-range">
+          <label>Verification date from<input type="date" name="from" required></label>
+          <label>To<input type="date" name="to" required></label>
+          <button class="amb-primary">Apply dates</button>
+          <button type="reset" class="amb-secondary">Clear</button>
+        </form>
+        <p id="amb-range-total" role="status"></p>
+        <details open><summary>Show referral names and bonus details</summary>
         <div class="amb-table"><table>
-          <thead><tr><th>Date earned</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+          <thead><tr><th>Date earned</th><th>Referred learner</th><th>Amount</th><th>Status</th></tr></thead>
           <tbody id="amb-commissions"></tbody>
-        </table></div><p id="amb-commission-empty" hidden>No commission entries on record.</p>
+        </table></div><p id="amb-commission-empty" hidden>No commissions for this period.</p></details>
       </section>
-      <section class="amb-card" id="opportunities">
-        <h2>Upcoming trainings</h2><div id="amb-training"></div>
-        <h2>Exclusive perks</h2><div id="amb-perks"></div>
+      <section class="amb-card" id="opportunities" hidden>
+        <h2>Upcoming trainings</h2><div id="amb-training"></div></section>
+      <section class="amb-card" id="perks" hidden><h2>Exclusive perks</h2><div id="amb-perks"></div>
       </section>
-      <section class="amb-card" id="bank">
+      <section class="amb-card" id="bank" hidden>
         <h2>Bank details</h2><p id="amb-current-bank"></p>
+        <p class="amb-muted">You can update bank details once per Philippine calendar day.</p>
+        <button id="amb-bank-open" type="button" class="amb-primary">Update bank details</button>
+        <dialog id="amb-bank-dialog" class="amb-dialog" aria-labelledby="amb-bank-title"><h2 id="amb-bank-title">Update BPI details</h2>
         <form id="amb-bank-form" method="post">
           <label>BPI account holder<input name="holder" maxlength="120" required></label>
           <label>BPI account number<input name="account" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]{10}" maxlength="10" required></label>
           <label>Confirm BPI account number<input name="confirmAccount" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]{10}" maxlength="10" required></label>
-          <button class="amb-primary">Update bank details</button>
-        </form>
+          <p id="amb-bank-status" role="status"></p>
+          <div class="amb-actions"><button class="amb-primary">Save details</button><button type="button" class="amb-secondary" data-close>Cancel</button></div>
+        </form></dialog>
       </section>
-      <section class="amb-card" id="messages">
-        <h2>Send an email</h2>
+      <section class="amb-card" id="messages" hidden>
+        <h2>Contact us</h2><p>Choose the team that can help with your request.</p>
+        <button type="button" class="amb-primary" id="compose-support">Email support</button>
+      </section>
+      <dialog id="amb-message-dialog" class="amb-dialog" aria-labelledby="amb-message-title">
+        <h2 id="amb-message-title">Send an email</h2>
         <form id="amb-message-form" method="post">
           <label>Recipient<select name="recipient" id="amb-recipients" required></select></label>
           <label>Subject<input name="subject" maxlength="120" required></label>
           <label>Message<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
-          <button class="amb-primary">Send email</button>
+          <p id="amb-message-status" role="status"></p>
+          <div class="amb-actions"><button class="amb-primary">Send email</button><button type="button" class="amb-secondary" data-close>Cancel</button></div>
         </form>
-      </section>
+      </dialog></div>
     </div>
   </main>
 </body>

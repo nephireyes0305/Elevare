@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js" defer></script><script src="admin-accounts.js" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><script src="learner-services.js" defer></script></head>
-<body data-page="admin" class="elevare-admin-page"><header class="learner-brandbar"><div class="learner-brandbar-inner"><a class="learner-logo" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services" width="1536" height="1024"></a></div></header>
-<main class="learner-shell learner-page"><header class="learner-page-title"><h1>Admin Portal</h1><p>Review learner registration and payment.</p></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js" defer></script><script src="admin-accounts.js" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><link rel="stylesheet" href="admin-executive.css"><script src="admin-operations.js" defer></script><link rel="stylesheet" href="portal-chrome.css"></head>
+<body data-page="admin" class="elevare-admin-page"><header class="shared-portal-brandbar admin-brandbar"><a class="shared-portal-brand" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services"></a></header>
+<header class="admin-banner shared-portal-banner"><div class="shared-portal-banner-inner admin-banner-inner"><h1>Admin Portal</h1><p>Manage learner approvals, training, and ambassador operations.</p></div></header>
+<main class="learner-shell learner-page">
 <form id="sign-in" class="learner-card"><div class="learner-grid">
 <label>Username<input name="username" required autocomplete="username"></label>
 <label>Password<input name="password" type="password" required autocomplete="current-password"></label></div>
@@ -10,37 +11,57 @@
 <div class="admin-toolbar"><nav aria-label="Admin sections">
 <button type="button" data-view="verification" aria-pressed="true">Verification <span id="pending-count"></span></button>
 <button type="button" data-view="learners" aria-pressed="false">Learners</button>
-<button type="button" data-view="ambassadors" aria-pressed="false">Ambassadors</button>
-<button type="button" data-view="services" aria-pressed="false">Learner Services</button>
+<button type="button" data-view="ambassadors" aria-pressed="false">Ambassadors</button><button type="button" data-view="ambassador-program" aria-pressed="false">Ambassador program</button>
+<button type="button" data-view="pending" aria-pressed="false">Pending requests</button>
+<button type="button" data-view="training" aria-pressed="false">Training</button>
+<button type="button" data-view="news" aria-pressed="false">News &amp; updates</button>
+<button type="button" data-view="donations" aria-pressed="false">Donations</button>
+<button type="button" data-view="email" aria-pressed="false">Email changes</button>
 <button type="button" data-view="assistance" aria-pressed="false">Assistance Requests</button>
 <button type="button" data-view="reports" aria-pressed="false">Reports</button>
 </nav><button type="button" id="sign-out">Sign out</button></div>
-<div id="dashboard-status" role="status"></div>
+<div class="executive-workspace"><div id="dashboard-status" role="status"></div><p id="services-status" role="status"></p>
 <button type="button" id="reload-dashboard">Refresh data</button>
 <section class="admin-panel" id="view-verification"><div class="admin-heading"><div><h2>Pending applications</h2><p>Review applications awaiting a decision, including payment resubmissions.</p></div><button class="button" id="open-review">Find by Learner ID</button></div><div id="pending-list"></div></section>
 <section class="admin-panel" id="view-learners" hidden><div class="admin-heading"><div><h2>Learner directory</h2><p>Enrollment date is the original registration date.</p></div><label>Sort by<select id="learner-sort"><option value="recent">Enrollment date · Newest first</option><option value="oldest">Enrollment date · Oldest first</option><option value="status">Training status</option></select></label></div><div id="learner-list"></div></section>
 <section class="admin-panel" id="view-ambassadors" hidden><div class="admin-heading"><div><h2>Ambassadors</h2><p>Select an ambassador to see their referrals.</p></div><button class="button" type="button" id="ambassador-placeholder">Register Ambassador</button></div><div id="ambassador-list"></div><div id="referral-list" hidden></div></section>
-<section class="admin-panel" id="view-services" hidden>
-<h2>Learner Services</h2>
-<p id="services-status" role="status"></p><button type="button" id="refresh-services">Refresh services</button>
+<section class="admin-panel" id="view-ambassador-program" hidden>
+<h2>Ambassador program</h2>
+<p>Schedule ambassador-only training and publish time-limited offers. Dates are Philippine time.</p>
+<div class="executive-actions"><button type="button" class="button" id="amb-new-training">Schedule training</button><button type="button" class="button" id="amb-new-offer">Publish offer</button></div>
+<div id="amb-program-list"></div>
+<dialog id="amb-program-dialog" aria-labelledby="amb-program-title"><h2 id="amb-program-title">Ambassador announcement</h2>
+<form id="amb-program-form" method="post">
+<input type="hidden" name="id"><input type="hidden" name="kind">
+<label>Subject or title<input name="title" maxlength="120" required></label>
+<label>Details<textarea name="description" maxlength="2000"></textarea></label>
+<label>Start (Philippine time)<input name="start" type="datetime-local" required></label>
+<label id="amb-program-end">Expiration (Philippine time)<input name="end" type="datetime-local"></label>
+<label id="amb-program-location">Location<input name="location" maxlength="240"></label>
+<label>HTTPS link<input name="link" type="url" maxlength="500"></label>
+<p id="amb-program-status" role="status"></p>
+<div class="executive-actions"><button class="button">Save</button><button type="button" id="amb-program-cancel">Cancel</button></div>
+</form></dialog></section>
+<section class="admin-panel" id="view-pending" hidden><h2>Pending requests</h2><div id="pending-service-list"></div></section>
+<section class="admin-panel" id="view-training" hidden>
+<h2>Training</h2>
 <section class="learner-card"><h3>Training schedules</h3><div id="schedule-list"></div></section>
 <section class="learner-card"><h3>Training progress</h3><div id="training-admin-list"></div></section>
 <section class="learner-card"><h3>Training interest and paid reservations</h3><div id="training-interest-list"></div></section>
-<section class="learner-card"><h3>Post news or updates</h3><form id="news-form" method="post"><label>Title<input name="title" maxlength="120" required></label><label>Update<textarea name="summary" maxlength="2000" required></textarea></label><button class="button">Publish update</button></form></section>
-<section class="learner-card"><h3>Record a fund deduction</h3><form id="fund-form" method="post"><label>Amount (₱)<input name="amount" type="number" min="0.01" max="99999999.99" step="0.01" required></label><label>Reason<input name="description" maxlength="200" required></label><button class="button">Record deduction</button></form></section>
-<section class="learner-card"><h3>Donation submissions</h3><div id="donation-admin-list"></div>
+</section><section class="admin-panel" id="view-news" hidden><h2>News &amp; updates</h2><section class="learner-card"><h3>Post news or updates</h3><form id="news-form" method="post"><label>Title<input name="title" maxlength="120" required></label><label>Update<textarea name="summary" maxlength="2000" required></textarea></label><button class="button">Publish update</button></form></section>
+</section><section class="admin-panel" id="view-donations" hidden><h2>Donations</h2><section class="learner-card"><h3>Donation submissions</h3><div id="donation-admin-list"></div>
 <form id="donation-report" class="admin-range">
 <label>From (Philippine time)<input type="datetime-local" name="start" required></label>
 <label>Through (Philippine time)<input type="datetime-local" name="end" required></label>
 <button class="button">Download donation report</button>
 </form></section>
-<section class="learner-card"><h3>Email change requests</h3><p>Confirm ownership of the new email, then use Learners → Manage to update it before accepting the request.</p><div id="email-admin-list"></div></section>
+</section><section class="admin-panel" id="view-email" hidden><h2>Email changes</h2><section class="learner-card"><h3>Email change requests</h3><p>Confirm ownership of the new email, then use Learners → Manage to update it before accepting the request.</p><div id="email-admin-list"></div></section>
 </section>
 <section class="admin-panel" id="view-assistance" hidden><h2>Assistance Requests</h2><p id="assistance-admin-status" role="status"></p><button type="button" id="refresh-assistance">Refresh requests</button><div id="assistance-admin-list"></div></section>
 <section class="admin-panel" id="view-reports" hidden><h2>Ambassador referral report</h2><p>Counts all applications submitted in the selected period. Times are Philippine time (UTC+8).</p>
 <form id="report-range" class="admin-range">
 <label>From<input name="start" type="datetime-local" required></label><label>Through<input name="end" type="datetime-local" required></label><button class="button" type="submit">Generate report</button><button type="button" id="export-report" disabled>Download CSV</button></form><p id="report-status" role="status"></p><div id="report-output"></div></section>
-</section>
+</div></section>
 <dialog id="ambassador-dialog">
 <form method="dialog"><button>Close</button></form>
 <h2>Register Growth Ambassador</h2>
