@@ -171,7 +171,7 @@ function registrationReview(getToken) {
     current = application;
     const p = current.personal;
     details(el("personal"),[["Learner ID",current.learnerId],["Status",current.status],
-      ["Name",name(p)],["Username",current.username],["Email (verified by OTP)",current.email],
+      ["Name",name(p)],["Username",current.username],["Growth Ambassador requested",p.growthAmbassadorRequested === true ? "Yes" : "No"],["Email (verified by OTP)",current.email],
       ["Birthdate",p.birthdate],["Gender",p.gender],["Marital status",p.maritalStatus],
       ["Phone",p.phone],["Additional phone",p.phone2],["Address",p.address],["Ambassador",p.ambassadorName]]);
     details(el("co"),current.coLearners.map(person => [person.id,name(person)]));

@@ -164,7 +164,7 @@
     }
   }
 
-  function generate(event) {
+  async function generate(event) {
     event.preventDefault();
     const start = Date.parse(event.target.elements.start.value + ":00+08:00");
     const end = Date.parse(event.target.elements.end.value + ":59.999+08:00");
@@ -174,50 +174,27 @@
     exportRows = null;
     get("export-report").disabled = true;
     if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
-      summary.textContent = "Enter a valid start and end date and time.";
+      summary.textContent = "Enter a valid pay period.";
       return;
     }
-    const groups = new Map();
-    const matches = records.filter(r => Number.isFinite(r.submittedAt) && r.submittedAt >= start && r.submittedAt <= end)
-      .sort((a,b) => a.submittedAt - b.submittedAt);
-    for (const record of matches) {
-      const key = record.ambassadorId || record.ambassador || "";
-      if (!groups.has(key)) groups.set(key,[]);
-      groups.get(key).push(record);
+    event.submitter && (event.submitter.disabled = true);
+    summary.textContent = "Generating report…";
+    try {
+      const response = await adminRequest("adminWeeklyReport",{start,end});
+      exportRows = prepareWeeklyReport(response.records,formatDate(start)+" through "+formatDate(end),formatDate);
+      renderWeeklyReport(output,exportRows,money,recordAmount,button);
+      const unrecorded = response.records.filter(record=>record.status==="Verified" && record.amountPaid==null).length;
+      summary.textContent = response.records.length+" registrations"+(unrecorded ? " · "+unrecorded+" verified amounts not recorded" : "");
+      get("export-report").disabled = !response.records.length;
+    } catch (error) {
+      summary.textContent = error.message;
+    } finally {
+      if (event.submitter) event.submitter.disabled = false;
     }
-    summary.textContent = matches.length + " registrations · " + formatDate(start) + " through " + formatDate(end);
-    exportRows = [["Ambassador","Total registrations","Learner","Learner ID","Registration time (Philippines)","Application status","Verified registration amount (PHP)"]];
-    for (const entries of [...groups.values()].sort((a,b) => (a[0].ambassador || "").localeCompare(b[0].ambassador || ""))) {
-      const name = entries[0].ambassador || "Unassigned";
-      const heading = document.createElement("h3");
-      heading.textContent = name + " · " + entries.length;
-      const list = document.createElement("div");
-      const rows = entries.map(r => [r.name,r.id,formatDate(r.submittedAt),r.status]);
-      table(list,["Learner","Learner ID","Registered","Application status","Amount paid","Payment action"],
-        rows.map((row,index) => {
-          const record = entries[index];
-          return [...row,payment(record),record.status === "Verified"
-            ? button("Record amount",event => recordAmount(record,event.currentTarget)) : null];
-        }),"No registrations.");
-      output.append(heading,list);
-      exportRows.push(...rows.map((row,index) => [name,entries.length,...row,entries[index].amountPaid ?? ""]));
-    }
-    get("export-report").disabled = !matches.length;
   }
 
   function downloadReport() {
-    if (!exportRows) return;
-    const csv = exportRows.map(row => row.map(value => {
-      const text = String(value ?? "");
-      const safe = /^[\s]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
-      return '"' + safe.replaceAll('"','""') + '"';
-    }).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "elevare-ambassador-referrals.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url),1000);
+    if (exportRows) downloadWeeklyReport(exportRows);
   }
 
   const messageForm = get("admin-message");

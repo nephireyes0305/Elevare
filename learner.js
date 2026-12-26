@@ -35,29 +35,14 @@ function readReceipt(file) {
 
 function registration() {
   const form = el("application");
-  for (const button of form.querySelectorAll("[data-password]")) {
-    const field = el(button.dataset.password);
-    const label = button.textContent.slice("Show ".length);
-    const hide = () => {
-      field.type = "password";
-      button.textContent = "Show " + label;
-      button.setAttribute("aria-pressed","false");
-    };
-    button.addEventListener("click", () => {
-      if (field.type === "text") return hide();
-      field.type = "text";
-      button.textContent = "Hide " + label;
-      button.setAttribute("aria-pressed","true");
-    });
-    form.addEventListener("reset",hide);
-  }
   const start = el("start-registration");
   start.addEventListener("click", () => {
     form.hidden = false;
     start.setAttribute("aria-expanded", "true");
     el("application-title").focus();
   });
-  const submit = form.querySelector("[type=submit]");
+  const submit = el("registration-submit");
+  const next = el("registration-next");
   const chooser = form.elements.ambassadorId;
   for (const group of form.querySelectorAll("[data-co-learner]")) {
     bindCoLearnerBirthdate(group.querySelector('[name="coBirthdate"]'),group.querySelector('[name="coAge"]'));
@@ -66,25 +51,86 @@ function registration() {
   api("listLearnerAmbassadors").then(({ambassadors}) => {
     chooser.replaceChildren(new Option("Select your ambassador",""));
     for (const ambassador of ambassadors) chooser.add(new Option(ambassador.name,ambassador.id));
-    submit.disabled = !ambassadors.length;
+    next.disabled = !ambassadors.length;
     if (!ambassadors.length) el("ambassador-note").textContent = "Registration will open when an ambassador becomes active.";
   }).catch(error => { status.textContent = error.message; });
-  el("send-otp").onclick = () => {
-    if (!form.elements.email.reportValidity()) return;
-    busy(el("send-otp"),status,async () => {
-      await api("sendLearnerOtp",{email:form.elements.email.value});
-      status.textContent = "Check your inbox for your verification code.";
-    });
+  const details = el("registration-details");
+  const emailStep = el("email-step");
+  const sendOtp = el("send-otp");
+  const otpNote = el("otp-note");
+  const email = form.elements.email;
+  const otp = form.elements.otp;
+  const resendAt = new Map();
+  let sending = false;
+  let sentTo = null;
+  let timer;
+  const emailKey = () => email.value.trim().toLowerCase();
+  function updateResend() {
+    const seconds = Math.max(0, Math.ceil(((resendAt.get(emailKey()) || 0) - Date.now()) / 1000));
+    const valid = Boolean(emailKey()) && email.validity.valid;
+    sendOtp.disabled = !valid || sending || seconds > 0;
+    sendOtp.textContent = seconds ? "Resend OTP in " + Math.floor(seconds / 60) + ":" +
+      String(seconds % 60).padStart(2,"0") : sentTo === emailKey() ? "Resend OTP" : "Send OTP";
+    submit.disabled = !valid || sending || sentTo !== emailKey();
+  }
+  function showStep(verify) {
+    details.hidden = verify;
+    emailStep.hidden = !verify;
+    email.disabled = otp.disabled = !verify;
+    status.textContent = "";
+    el(verify ? "email-heading" : "application-title").focus();
+    updateResend();
+  }
+  email.disabled = otp.disabled = true;
+  const growth = form.elements.registerGrowthAmbassador;
+  growth.onchange = () => { el("registration-fee").textContent = growth.checked ? "₱3,200" : "₱2,000"; };
+  const contacts = [...form.querySelectorAll('[name="coContact"]')];
+  function validateContact(field, index) {
+    const value = field.value.trim();
+    const valid = /^\+?[\d ()-]{7,24}$/.test(value) && value.replace(/\D/g,"").length >= 7;
+    field.setCustomValidity(valid ? "" : "Enter a valid contact number for Co-Learner " + (index + 1) + ".");
+  }
+  contacts.forEach((field,index) => field.addEventListener("input",() => validateContact(field,index)));
+  next.onclick = () => {
+    contacts.forEach(validateContact);
+    if (!form.reportValidity()) return;
+    if (form.elements.password.value !== form.elements.confirmPassword.value) {
+      status.textContent = "The passwords must match.";
+      form.elements.confirmPassword.focus();
+      return;
+    }
+    showStep(true);
+  };
+  el("registration-back").onclick = () => showStep(false);
+  email.addEventListener("input", () => { otp.value = ""; updateResend(); });
+  sendOtp.onclick = async () => {
+    if (sendOtp.disabled || !email.reportValidity()) return;
+    const address = emailKey();
+    sending = true;
+    updateResend();
+    try {
+      await api("sendLearnerOtp",{email:address});
+      resendAt.set(address, Date.now() + 120000);
+      sentTo = address;
+      otpNote.textContent = "Check your inbox and spam or junk folder for the six-digit code. You can request a new code after two minutes.";
+      clearInterval(timer);
+      timer = setInterval(updateResend, 250);
+      if (!emailStep.hidden && emailKey() === address) otp.focus();
+    } catch (error) {
+      otpNote.textContent = error.message;
+    } finally {
+      sending = false;
+      updateResend();
+    }
   };
   form.onsubmit = event => {
     event.preventDefault();
+    if (emailStep.hidden) return next.click();
+    if (sentTo !== emailKey() || !form.reportValidity()) return;
     const data = new FormData(form);
-    if (data.get("password") !== data.get("confirmPassword")) {
-      status.textContent = "The passwords must match.";
-      return;
-    }
     const fields = Object.fromEntries(data);
     delete fields.confirmPassword;
+    fields.registerGrowthAmbassador = growth.checked;
     for (const key of ["firstName","middleName","lastName","suffix"]) fields[key] = data.get(key);
     for (const key of ["coAge","coGender","coContact"]) delete fields[key];
     fields.coLearners = [...form.querySelectorAll("[data-co-learner]")].map(group=>{
@@ -95,10 +141,17 @@ function registration() {
     busy(submit,status,async () => {
       fields.receipt = await readReceipt(data.get("receipt"));
       const result = await api("submitLearnerApplication",{...fields,requestId});
+      clearInterval(timer);
       form.reset();
+      growth.onchange();
       form.hidden = true;
-      status.textContent = "Application received.\nLearner ID: " + result.learnerId +
-        "\nStatus: Pending Verification." + (result.emailSent ? "" : "\nThe email could not be sent. Save this Learner ID.");
+      start.disabled = true;
+      start.setAttribute("aria-expanded","false");
+      status.textContent = "";
+      el("registration-confirmation").textContent =
+        "Your reference is " + result.learnerId + ". Our team will review your application and payment. " +
+        "Once approved, you will receive an email confirming your status as a verified Elevare learner.";
+      el("registration-complete").showModal();
     });
   };
 }

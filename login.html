@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learner Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><link rel="stylesheet" href="learner-portal.css"><script src="learner-services.js" defer></script><script src="learner-tabs.js" defer></script><link rel="stylesheet" href="portal-chrome.css"></head>
+<title>Learner Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><link rel="stylesheet" href="learner-portal.css"><script src="learner-services.js" defer></script><script src="learner-tabs.js" defer></script><link rel="stylesheet" href="portal-chrome.css"><link rel="stylesheet" href="registration-controls.css"><script src="password-visibility.js" defer></script></head>
 <body class="learner-portal-page">
 <header class="learner-brandbar shared-portal-brandbar">
   <div class="portal-container portal-topbar shared-portal-topbar">
@@ -54,9 +54,9 @@
 <article class="portal-tile"><h3>Training progress</h3><p id="dashboard-progress-label"></p><progress id="dashboard-progress" max="100" value="0" aria-label="Training progress"></progress></article>
 <article class="portal-tile"><h3>Donation balance</h3><p id="contribution-balance"></p><small id="dashboard-donation-breakdown"></small></article>
 </div>
-<h3>Benefits countdown</h3><div id="benefit-countdowns" class="learner-grid"></div>
+<h3>Eligibility Countdown</h3><div id="benefit-countdowns" class="learner-grid"></div>
 <h3>Transparency</h3><div id="fund-overview" class="learner-grid"></div>
-<h3>CareLink News</h3><div id="carelink-news"></div></section>
+<h3>Community News</h3><div id="carelink-news"></div></section>
 <section id="my-training" class="learner-card" role="tabpanel" aria-labelledby="tab-training" tabindex="0" hidden>
 <h2>My training</h2><a class="button portal-secondary" href="trainings.html">See trainings</a><p>Register for two included trainings. Additional course prices become visible after you complete both.</p>
 <p id="progress-label"></p><progress id="training-progress" max="100" value="0" aria-label="Overall training progress"></progress>
@@ -64,7 +64,7 @@
 <div id="training-current" class="learner-grid"></div>
 </section>
 <section id="my-assistance" class="learner-card" role="tabpanel" aria-labelledby="tab-assistance" tabindex="0" hidden>
-<h2>CareLink assistance</h2><p id="assistance-unavailable" hidden>Check the Dashboard for your benefits countdown.</p>
+<h2>CareLink assistance</h2><p id="assistance-unavailable" hidden>Check the Dashboard for your Eligibility Countdown.</p>
 <button type="button" class="button" id="assistance-open" data-dialog="assistance-dialog" disabled>Request for Assistance</button>
 <dialog id="assistance-dialog" aria-labelledby="assistance-title"><h2 id="assistance-title">Request for Assistance</h2>
 <form id="assistance-request" method="post" enctype="multipart/form-data" hidden>

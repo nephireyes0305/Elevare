@@ -148,7 +148,7 @@ async function loadLearner() {
   renderTrainingCards(catalog,progress,interests,finished);
   const countdowns = get("benefit-countdowns");
   countdowns.replaceChildren();
-  for (const benefit of eligibility) tile(countdowns,benefit.type,benefit.date===null ? "Starts after two completed trainings" :
+  for (const benefit of eligibility) tile(countdowns,benefit.type,benefit.date===null ? "Starts on learner verification. Contact Elevare if your verification date is missing." :
     benefit.eligible ? "Eligible since "+day.format(benefit.date) : benefit.daysLeft+" day(s) left · "+day.format(benefit.date));
   const request = get("assistance-request");
   const available = eligibility.filter(item=>item.eligible);

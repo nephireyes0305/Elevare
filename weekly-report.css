@@ -1,0 +1,5 @@
+#report-output { min-width:0; }
+#report-output .weekly-report { max-width:100%; overflow-x:auto; }
+#report-output .weekly-report table { min-width:1380px; }
+#report-output .weekly-report th { white-space:normal; }
+#report-output .weekly-report td { white-space:pre-line; overflow-wrap:anywhere; }

@@ -1,0 +1,20 @@
+.password-visibility { display:block; position:relative; }
+.password-visibility > input { box-sizing:border-box; width:100%; padding-inline-end:3rem !important; }
+.password-eye { position:absolute; inset-inline-end:.25rem; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:2.5rem; height:2.5rem; border:0; background:transparent; color:#142844; cursor:pointer; }
+.password-eye[aria-pressed="false"] .eye-slash { display:none; }
+.growth-option { position:relative; display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+ .growth-option > .growth-switch { position:relative; display:inline-flex; align-items:center; gap:.65rem; margin:0; cursor:pointer; }
+.growth-switch input { position:absolute; width:1px; height:1px; padding:0; opacity:0; }
+.growth-track { box-sizing:border-box; position:relative; display:inline-block; flex:0 0 2.75rem; width:2.75rem; height:1.55rem; border-radius:2rem; background:#68798a; }
+.growth-track::after { content:""; position:absolute; top:.18rem; left:.18rem; width:1.19rem; height:1.19rem; border-radius:50%; background:white; }
+.growth-switch input:checked + .growth-track { background:#274f48; }
+.growth-switch input:checked + .growth-track::after { transform:translateX(1.19rem); }
+.growth-switch input:focus-visible + .growth-track { outline:2px solid #142844; outline-offset:3px; }
+.registration-actions { display:flex; flex-wrap:wrap; gap:.65rem; }
+#send-otp:disabled,#registration-submit:disabled { background:#e4e8ed; color:#526474; cursor:not-allowed; opacity:1; }
+.growth-info { border:0; background:transparent; font:inherit; cursor:help; }
+#growth-tip { position:absolute; top:100%; left:0; z-index:2; width:min(24rem,100%); padding:.65rem; border-radius:.4rem; background:#142844; color:white; visibility:hidden; }
+.growth-info:hover + #growth-tip,.growth-info:focus + #growth-tip { visibility:visible; }
+#registration-complete { max-width:min(34rem,90vw); padding:1.5rem; border:1px solid #b7c4cf; border-radius:.8rem; }
+#registration-complete::backdrop { background:#14284499; }
+[hidden] { display:none !important; }

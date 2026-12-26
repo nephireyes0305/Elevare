@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="admin-dashboard.js?v=admin-management" defer></script><script src="co-learner-birthdate.js" defer></script><script src="admin-accounts.js?v=co-learner-birthdate" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><link rel="stylesheet" href="admin-executive.css"><script src="admin-operations.js" defer></script><link rel="stylesheet" href="portal-chrome.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Portal | Elevare</title><link rel="stylesheet" href="admin-base.css"><script src="admin-review.js?v=growth-request" defer></script><link rel="stylesheet" href="admin-dashboard.css"><script src="weekly-report.js?v=grouped" defer></script><script src="admin-dashboard.js?v=weekly-report" defer></script><script src="co-learner-birthdate.js" defer></script><script src="admin-accounts.js?v=co-learner-birthdate" defer></script><script src="growth-admin.js" defer></script><link rel="stylesheet" href="learner-portal.css"><link rel="stylesheet" href="admin-executive.css"><script src="admin-operations.js" defer></script><link rel="stylesheet" href="portal-chrome.css"><link rel="stylesheet" href="registration-controls.css"><script src="password-visibility.js" defer></script><link rel="stylesheet" href="weekly-report.css?v=grouped"></head>
 <body data-page="admin" class="elevare-admin-page"><header class="shared-portal-brandbar admin-brandbar"><a class="shared-portal-brand" href="index.html"><img src="assets/brand.jpg" alt="Elevare Life Coaching Services"></a></header>
 <header class="admin-banner shared-portal-banner"><div class="shared-portal-banner-inner admin-banner-inner"><h1>Admin Portal</h1><p>Manage learner approvals, training, and ambassador operations.</p></div></header>
 <main class="learner-shell learner-page">
@@ -73,9 +73,9 @@
 </form>
 <p id="admin-message-status" role="status"></p>
 </section>
-<section class="admin-panel" id="view-reports" hidden><h2>Ambassador referral report</h2><p>Counts all applications submitted in the selected period. Times are Philippine time (UTC+8).</p>
+<section class="admin-panel" id="view-reports" hidden><h2>Elevare Weekly Report</h2><p>Counts all applications submitted in the selected period. Times are Philippine time (UTC+8).</p>
 <form id="report-range" class="admin-range">
-<label>From<input name="start" type="datetime-local" required></label><label>Through<input name="end" type="datetime-local" required></label><button class="button" type="submit">Generate report</button><button type="button" id="export-report" disabled>Download CSV</button></form><p id="report-status" role="status"></p><div id="report-output"></div></section>
+<label>From<input name="start" type="datetime-local" required></label><label>Through<input name="end" type="datetime-local" required></label><button class="button" type="submit">Generate report</button><button type="button" id="export-report" disabled>Download spreadsheet</button></form><p id="report-status" role="status"></p><div id="report-output"></div></section>
 </div></section>
 <dialog id="ambassador-dialog">
 <form method="dialog"><button>Close</button></form>
